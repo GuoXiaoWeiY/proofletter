@@ -245,6 +245,7 @@ robert.lee@acme.example</div>
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    if (typeof window.gtag === 'function') window.gtag('event', detail.event, {page_path:detail.page, tool_name:detail.tool, link_label:detail.label||''});
     try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
     if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
   }
@@ -258,4 +259,5 @@ robert.lee@acme.example</div>
 </script>
 </body>
 </html>
+
 
