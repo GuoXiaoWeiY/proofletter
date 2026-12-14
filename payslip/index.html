@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Payslip Generator — Make a Salary Slip PDF | IncomeProof</title>
+<meta name="description" content="Create a free payslip PDF in your browser. Enter employer and employee details, add earnings and deductions, and download a clean salary slip. No sign-up, no watermark overlay, nothing uploaded.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://incomeproof.co/payslip/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' fill='%23ffffff' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Roboto,sans-serif'%3EIP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IncomeProof">
+<meta property="og:title" content="Free Payslip Generator — Download a Salary Slip PDF">
+<meta property="og:description" content="Fill in employer, employee, earnings and deductions, then download a clean payslip PDF. Free, private and browser-based.">
+<meta property="og:url" content="https://incomeproof.co/payslip/">
+<meta property="og:image" content="https://incomeproof.co/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Payslip Generator">
+<meta name="twitter:description" content="Make a payslip PDF in your browser. No sign-up, no watermark overlay, nothing uploaded.">
+<meta name="twitter:image" content="https://incomeproof.co/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Payslip Generator","url":"https://incomeproof.co/payslip/","applicationCategory":"BusinessApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","description":"Free browser-based payslip generator. Record wages actually paid to an employee, add earnings and deductions, and download a PDF. All processing happens locally in your browser.","featureList":["Live payslip preview","Multiple earnings and deduction lines","Automatic totals and net pay","Amount written in words","A4 PDF download","No sign-up or watermark","Local-only processing"],"offers":[{"@type":"Offer","price":"0","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"IncomeProof","url":"https://incomeproof.co/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is the payslip generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is completely free, with no sign-up and no paid unlock. No watermark — PDFs carry a small footer credit line. You can generate and download as many payslips as you need."}},
+{"@type":"Question","name":"Do I need to send employee details to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The payslip is built entirely in your browser. Nothing you type is uploaded, stored or shared."}},
+{"@type":"Question","name":"What should a payslip include?","acceptedAnswer":{"@type":"Answer","text":"A payslip usually records the employer and employee, the pay period, each earnings item, each deduction, the totals and the net pay actually received."}},
+{"@type":"Question","name":"Can I add or remove earnings and deduction lines?","acceptedAnswer":{"@type":"Answer","text":"Yes. Add as many lines as you need, up to eight in each section, and the totals and net pay update automatically."}},
+{"@type":"Question","name":"Does this tool create employment or income proof letters?","acceptedAnswer":{"@type":"Answer","text":"No. It only creates payslips recording wages actually paid. It does not generate employment verification letters, income proof statements or any document that impersonates an employer."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://incomeproof.co/"},{"@type":"ListItem","position":2,"name":"Payslip Generator","item":"https://incomeproof.co/payslip/"}]}
+</script>
+<style>
+  :root{
+    --ink:#1a2332; --muted:#5b6472; --line:#e4e8ee; --bg:#f6f8fa;
+    --brand:#1d4ed8; --brand-dark:#173db0; --green:#0e9f6e; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--brand)}
+  .nav a.cta{background:var(--brand);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+  .nav a.cta:hover{background:var(--brand-dark)}
+  .nav-links{display:flex;gap:24px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav-links a:hover{color:var(--brand)}
+  @media(max-width:680px){.nav-links{display:none}}
+  .crumb{font-size:13px;color:var(--muted);padding:18px 0 0}
+  .crumb a{color:var(--muted);text-decoration:none}
+  .crumb a:hover{color:var(--brand)}
+  .hero{padding:22px 0 10px;text-align:center}
+  .hero h1{font-size:34px;line-height:1.22;font-weight:800;letter-spacing:-0.5px}
+  .hero h1 em{color:var(--brand);font-style:normal}
+  .hero p.sub{color:var(--muted);font-size:16.5px;max-width:680px;margin:12px auto 0}
+  .badges{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  .notice{background:#fff8ec;border:1px solid #f0d9a8;border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:#6b5426}
+  .notice b{color:#5a4318}
+  .adslot{min-height:90px;margin:20px 0;border:1px dashed #cfd6e0;border-radius:10px;background:#fbfcfe;display:flex;align-items:center;justify-content:center;color:#aab2c0;font-size:12.5px}
+  .tool-grid{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start;margin:22px 0}
+  @media(max-width:940px){.tool-grid{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+  .panel h2{font-size:19px;margin-bottom:4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .fld{display:block;margin-bottom:13px}
+  .fld>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld input,.fld select{width:100%;border:1px solid #d5dbe4;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
+  .fld input:focus,.fld select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+  .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .rows-sec{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
+  .rows-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12.5px;font-weight:700;color:#455064}
+  .add-btn{background:#eef4ff;color:var(--brand);border:0;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+  .add-btn:hover{background:#dfe9ff}
+  .add-btn:disabled{background:#f2f4f7;color:#aab2c0;cursor:default}
+  .row{display:grid;grid-template-columns:1fr 88px 24px;gap:6px;margin-bottom:6px;align-items:center}
+  .row input{border:1px solid #d5dbe4;border-radius:7px;padding:7px 9px;font:inherit;font-size:13px;width:100%;outline:none}
+  .row input:focus{border-color:var(--brand)}
+  .row input.amt{text-align:right}
+  .del{background:none;border:0;color:#aab2c0;font-size:17px;cursor:pointer;padding:0;line-height:1}
+  .del:hover{color:#b42318}
+  .row-total{display:flex;justify-content:flex-end;gap:10px;font-size:12.5px;font-weight:700;color:var(--ink);padding:4px 2px 0}
+  .divider{border:0;border-top:1px solid var(--line);margin:20px 0}
+  .confirm{display:flex;gap:9px;align-items:flex-start;background:#f6fbf8;border:1px solid #cfe8dc;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#315c49;margin:4px 0 14px}
+  .confirm input{margin-top:3px;flex:none;width:15px;height:15px;accent-color:var(--green)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;border:1px solid transparent}
+  .btn-primary{background:var(--brand);color:#fff;flex:1;min-width:170px}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-secondary{background:#fff;color:var(--ink);border-color:#d5dbe4}
+  .btn-secondary:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-ghost{background:transparent;color:var(--muted);padding-left:6px;padding-right:6px}
+  .btn-ghost:hover{color:var(--brand)}
+  .msg{font-size:13px;color:#b42318;min-height:20px;margin-top:8px}
+  .preview-panel h2{display:flex;justify-content:space-between;align-items:center}
+  .preview-panel .hint{margin-bottom:14px}
+  .paper{background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:32px 34px 26px;min-height:640px;color:#16202e}
+  .p-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:2px solid #16202e;padding-bottom:10px}
+  .p-top .co{font-size:14px;font-weight:800}
+  .p-top .co small{display:block;font-size:10px;font-weight:500;color:#6b7688;margin-top:2px}
+  .p-top .title{text-align:right;flex:none}
+  .p-top .title b{display:block;font-size:23px;letter-spacing:-.4px}
+  .p-top .title span{font-size:10px;color:#6b7688}
+  .p-meta{display:flex;gap:24px;font-size:12px;color:#4a5566;margin:16px 0 18px;flex-wrap:wrap}
+  .p-meta b{color:#16202e}
+  .p-lab{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#7a8699;margin-bottom:4px}
+  .p-emp{font-size:15px;font-weight:700}
+  .p-val{font-size:12px;color:#3c4758}
+  .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0 6px}
+  .ptable{width:100%;border-collapse:collapse;font-size:11.5px}
+  .ptable th{text-align:left;font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:#7a8699;border-bottom:1px solid #cdd4de;padding:4px 0 5px}
+  .ptable th.r,.ptable td.r{text-align:right}
+  .ptable td{padding:4px 0;border-bottom:1px solid #eef1f5;color:#3c4758}
+  .ptable tr.tot td{font-weight:800;color:#16202e;border-bottom:2px solid #16202e;border-top:1px solid #16202e;padding-top:5px}
+  .net-box{background:#16202e;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin:14px 0 20px}
+  .net-box .lab{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#b8c2d2}
+  .net-box .v{font-size:22px;font-weight:800;line-height:1.2}
+  .net-box .w{font-size:11px;color:#c9d2e0;text-align:right;max-width:58%}
+  .p-sign{margin-top:44px;display:flex;justify-content:space-between;gap:30px}
+  .p-line{border-top:1px solid #8a94a5;width:210px;padding-top:7px;font-size:11px;color:#667287}
+  .p-foot{border-top:1px solid #e4e8ee;margin-top:40px;padding-top:10px;font-size:10px;color:#8b95a5;display:flex;justify-content:space-between;gap:12px}
+  section.info{padding:34px 0 8px}
+  section.info h2{font-size:24px;margin-bottom:16px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:9px}
+  .faq summary{font-weight:700;cursor:pointer;font-size:15px}
+  .faq p{margin-top:9px;color:#3c4656;font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px;background:#fff;margin-top:34px}
+  footer .links a{color:var(--muted);margin-right:18px;text-decoration:none}
+  footer .links a:hover{color:var(--brand)}
+  .disclaimer{margin-top:10px;font-size:12px;color:#8891a0}
+  @media print{
+    header,.crumb,.hero,.notice,.adslot,.form-panel,.preview-panel>h2,.preview-panel>.hint,.faq,footer,.no-print{display:none!important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .tool-grid{display:block;margin:0}
+    .panel{border:0;padding:0}
+    .paper{border:0;box-shadow:none;padding:0;min-height:0}
+    @page{size:A4;margin:16mm}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/">Income<span>Proof</span></a>
+    <nav class="nav-links"><a href="/#tools">Document tools</a><a href="/#guides">Guides</a><a href="/terms">Terms</a></nav>
+    <a class="cta" href="/#tools">All tools</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumb"><a href="/">Home</a> / Payslip Generator</div>
+
+  <div class="hero">
+    <h1>Payslip generator — <em>free PDF download</em></h1>
+    <p class="sub">Record wages actually paid to an employee. Add earnings and deductions, watch the totals update, and download a clean payslip PDF.</p>
+    <div class="badges">
+      <span class="badge">✓ Free — no watermark, footer credit only</span>
+      <span class="badge">✓ No sign-up</span>
+      <span class="badge">✓ Nothing uploaded</span>
+      <span class="badge">✓ Automatic net pay</span>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>For recording real wages only.</b> Use this tool to issue a payslip for salary you have actually paid. It does <b>not</b> create employment verification letters, income proof statements, or any document that impersonates an employer. Do not use it to create false records.
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <div class="tool-grid">
+    <section class="panel form-panel">
+      <h2>Payslip details</h2>
+      <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
+
+      <label class="fld"><span>Employer / company name</span><input id="employer" placeholder="Bright Studio Ltd" maxlength="80"></label>
+      <label class="fld"><span>Employer address</span><input id="employerAddr" placeholder="9 Market Street, Springfield" maxlength="140"></label>
+      <label class="fld"><span>Employee name</span><input id="employee" placeholder="Alex Chen" maxlength="80"></label>
+      <label class="fld two">
+        <div><span>Employee ID (optional)</span><input id="employeeId" placeholder="EMP-0142" maxlength="40"></div>
+        <div><span>Job title (optional)</span><input id="jobTitle" placeholder="Designer" maxlength="60"></div>
+      </label>
+      <label class="fld"><span>Employee address (optional)</span><input id="employeeAddr" placeholder="42 Oak Avenue, Springfield" maxlength="140"></label>
+
+      <label class="fld two">
+        <div><span>Pay period from</span><input id="periodFrom" type="date"></div>
+        <div><span>Pay period to</span><input id="periodTo" type="date"></div>
+      </label>
+      <label class="fld two">
+        <div><span>Pay date</span><input id="payDate" type="date"></div>
+        <div><span>Currency</span>
+          <select id="currency">
+            <option value="USD">USD — $</option>
+            <option value="EUR">EUR — €</option>
+            <option value="GBP">GBP — £</option>
+            <option value="INR">INR — ₹</option>
+            <option value="CAD">CAD — C$</option>
+            <option value="AUD">AUD — A$</option>
+            <option value="SGD">SGD — S$</option>
+          </select>
+        </div>
+      </label>
+
+      <div class="rows-sec">
+        <div class="rows-head"><span>Earnings</span><button type="button" class="add-btn" id="addEarning">+ Add line</button></div>
+        <div id="earningsRows"></div>
+        <div class="row-total">Total earnings <span id="earningsTotal">—</span></div>
+      </div>
+
+      <div class="rows-sec">
+        <div class="rows-head"><span>Deductions</span><button type="button" class="add-btn" id="addDeduction">+ Add line</button></div>
+        <div id="deductionRows"></div>
+        <div class="row-total">Total deductions <span id="deductionsTotal">—</span></div>
+      </div>
+
+      <hr class="divider">
+
+      <label class="confirm">
+        <input type="checkbox" id="confirmReal">
+        <span>I confirm this payslip records wages actually paid for the period shown.</span>
+      </label>
+
+      <div class="btns">
+        <button class="btn-primary" id="dlBtn">Download PDF</button>
+        <button class="btn-secondary" id="printBtn">Print</button>
+        <button class="btn-ghost" id="resetBtn" type="button">Fill example</button>
+        <button class="btn-ghost" id="clearBtn" type="button">Clear all</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel preview-panel">
+      <h2>Live preview <span class="badge">A4</span></h2>
+      <p class="hint">This is exactly what your PDF will look like.</p>
+
+      <div class="paper" id="paper">
+        <div class="p-top">
+          <div class="co"><span id="pEmployer">—</span><small id="pEmployerAddr"></small></div>
+          <div class="title"><b>PAYSLIP</b><span id="pPeriodTop">—</span></div>
+        </div>
+
+        <div class="p-meta">
+          <span>Employee: <b id="pEmployee">—</b></span>
+          <span id="pEmpInfoWrap" style="display:none">ID: <b id="pEmployeeId"></b> · <b id="pJobTitle"></b></span>
+          <span>Pay date: <b id="pPayDate">—</b></span>
+        </div>
+        <div class="p-val" id="pEmployeeAddr"></div>
+
+        <div class="p-grid">
+          <div>
+            <div class="p-lab">Earnings</div>
+            <table class="ptable"><thead><tr><th>Description</th><th class="r">Amount</th></tr></thead><tbody id="pEarnBody"></tbody></table>
+          </div>
+          <div>
+            <div class="p-lab">Deductions</div>
+            <table class="ptable"><thead><tr><th>Description</th><th class="r">Amount</th></tr></thead><tbody id="pDedBody"></tbody></table>
+          </div>
+        </div>
+
+        <div class="net-box">
+          <div><div class="lab">Net pay</div><div class="v" id="pNet">—</div></div>
+          <div class="w" id="pNetWords"></div>
+        </div>
+
+        <div class="p-sign">
+          <div class="p-line">Signature of employer / authorized signatory</div>
+          <div class="p-line" style="width:150px">Date</div>
+        </div>
+
+        <div class="p-foot">
+          <span>Record of wages actually paid. Not an employment verification or income proof letter.</span>
+          <span>Generated with IncomeProof</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <section class="info faq">
+    <h2>Payslip FAQ</h2>
+    <details open><summary>Is this payslip generator really free?</summary>
+      <p>Yes. No sign-up, no paid unlock. No watermark — PDFs carry a small "Generated with IncomeProof" footer line. Download or print as many payslips as you need.</p></details>
+    <details><summary>Can I add or remove earnings and deduction lines?</summary>
+      <p>Yes. Add up to eight lines in each section. Totals and net pay recalculate automatically as you type.</p></details>
+    <details><summary>Does anything get uploaded?</summary>
+      <p>No. The payslip is built in your browser with a local script. Nothing you type is sent to a server or stored by us.</p></details>
+    <details><summary>What is net pay?</summary>
+      <p>Net pay is total earnings minus total deductions — the amount the employee actually receives. It is calculated and written out in words on the payslip.</p></details>
+    <details><summary>How do I save as PDF instead of downloading?</summary>
+      <p>Click Print and choose “Save as PDF” in your browser’s print dialog. The print version contains only the payslip — no navigation, buttons or ad space.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="display:flex;gap:50px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px">Tools</div>
+        <div class="links"><a href="/payslip/">Payslip</a><a href="/rent-receipt/">Rent receipt</a><a href="/payment-receipt/">Payment receipt</a><a href="/document-formatter/">Document formatter</a><a href="/#tools">All document tools</a></div>
+      </div>
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px">IncomeProof</div>
+        <div class="links"><a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:hello@incomeproof.co">Contact</a></div>
+        <div class="disclaimer">© 2026 IncomeProof. Templates only — not legal advice. Enter accurate information; do not use these tools to create false documents.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var IDS = ['employer','employerAddr','employee','employeeId','jobTitle','employeeAddr','periodFrom','periodTo','payDate','currency'];
+  var MAX = 8;
+  var SAMPLE = {
+    employer:'Bright Studio Ltd', employerAddr:'9 Market Street, Springfield',
+    employee:'Alex Chen', employeeId:'EMP-0142', jobTitle:'Designer',
+    employeeAddr:'42 Oak Avenue, Springfield', currency:'USD'
+  };
+  var SAMPLE_EARN = [
+    {desc:'Basic salary', amount:'5000'},
+    {desc:'Transport allowance', amount:'300'}
+  ];
+  var SAMPLE_DED = [
+    {desc:'Income tax', amount:'620'},
+    {desc:'Social security', amount:'210'}
+  ];
+  var CUR = {
+    USD:{s:'$', n:'US Dollars'}, EUR:{s:'€', n:'Euros'}, GBP:{s:'£', n:'Pounds Sterling'},
+    INR:{s:'₹', n:'Indian Rupees'}, CAD:{s:'C$', n:'Canadian Dollars'},
+    AUD:{s:'A$', n:'Australian Dollars'}, SGD:{s:'S$', n:'Singapore Dollars'}
+  };
+  var ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  var TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  var earnings = [], deductions = [];
+
+  function isoToday(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function monthEdges(){
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    var last = new Date(y, m+1, 0).getDate();
+    return [
+      y + '-' + String(m+1).padStart(2,'0') + '-01',
+      y + '-' + String(m+1).padStart(2,'0') + '-' + String(last).padStart(2,'0')
+    ];
+  }
+  function readableDate(v){
+    if(!v) return '—';
+    var p = v.split('-');
+    if(p.length !== 3) return v;
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var mm = parseInt(p[1],10) - 1;
+    if(mm < 0 || mm > 11) return v;
+    return parseInt(p[2],10) + ' ' + months[mm] + ' ' + p[0];
+  }
+  function under1000(n){
+    var out = [];
+    if(n >= 100){ out.push(ONES[Math.floor(n/100)] + ' Hundred'); n = n % 100; }
+    if(n >= 20){
+      var t = TENS[Math.floor(n/10)];
+      out.push(n % 10 ? t + '-' + ONES[n % 10] : t);
+    } else if(n > 0){ out.push(ONES[n]); }
+    return out.join(' ');
+  }
+  function numWords(num){
+    var n = Math.floor(Math.abs(Number(num) || 0));
+    if(n === 0) return 'Zero';
+    var scales = [[1000000000,'Billion'],[1000000,'Million'],[1000,'Thousand']];
+    var parts = [];
+    for(var i=0;i<scales.length;i++){
+      if(n >= scales[i][0]){
+        parts.push(numWords(Math.floor(n / scales[i][0])) + ' ' + scales[i][1]);
+        n = n % scales[i][0];
+      }
+    }
+    if(n > 0) parts.push(under1000(n));
+    return parts.join(' ');
+  }
+  function currencyInfo(){
+    var code = $('currency').value;
+    return {code:code, cfg:(CUR[code] || {s:'', n:''})};
+  }
+  function fmt(value, forPDF){
+    var ci = currencyInfo();
+    var raw = parseFloat(value);
+    if(isNaN(raw)) raw = 0;
+    var num = raw.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+    var sym = forPDF && ci.code === 'INR' ? 'Rs. ' : ci.cfg.s;
+    return sym + num;
+  }
+  function sumRows(arr){
+    var t = 0;
+    arr.forEach(function(r){ var v = parseFloat(r.amount); if(!isNaN(v)) t += v; });
+    return Math.round(t*100)/100;
+  }
+  function totals(){
+    var e = sumRows(earnings), d = sumRows(deductions);
+    return {earnings:e, deductions:d, net:Math.round((e-d)*100)/100};
+  }
+  function wordsFor(value){
+    var ci = currencyInfo();
+    var fixed = (Math.abs(Number(value)||0)).toFixed(2);
+    var cents = fixed.split('.')[1] || '00';
+    return numWords(value) + ' ' + ci.cfg.n + ' and ' + cents + '/100';
+  }
+  function values(){
+    var o = {};
+    IDS.forEach(function(id){ o[id] = ($(id).value || '').trim(); });
+    return o;
+  }
+
+  function renderRows(kind){
+    var arr = kind === 'earnings' ? earnings : deductions;
+    var host = $(kind === 'earnings' ? 'earningsRows' : 'deductionRows');
+    host.innerHTML = '';
+    arr.forEach(function(r, i){
+      var row = document.createElement('div');
+      row.className = 'row';
+      var d = document.createElement('input');
+      d.type = 'text'; d.value = r.desc; d.maxLength = 60; d.placeholder = 'Description';
+      d.setAttribute('aria-label', (kind === 'earnings' ? 'Earning' : 'Deduction') + ' description');
+      d.addEventListener('input', function(){ r.desc = d.value; paint(); });
+      var a = document.createElement('input');
+      a.type = 'number'; a.min = '0'; a.step = '0.01'; a.value = r.amount; a.className = 'amt';
+      a.setAttribute('aria-label', 'Amount');
+      a.addEventListener('input', function(){ r.amount = a.value; paint(); });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'del'; del.textContent = '×'; del.title = 'Remove line';
+      del.addEventListener('click', function(){ arr.splice(i,1); renderRows(kind); paint(); });
+      row.appendChild(d); row.appendChild(a); row.appendChild(del);
+      host.appendChild(row);
+    });
+    $(kind === 'earnings' ? 'addEarning' : 'addDeduction').disabled = arr.length >= MAX;
+  }
+  function fillTable(hostId, arr){
+    var body = $(hostId);
+    body.innerHTML = '';
+    if(!arr.length){
+      var tr = document.createElement('tr');
+      var td = document.createElement('td');
+      td.colSpan = 2; td.textContent = '—'; td.style.color = '#8b95a5';
+      tr.appendChild(td); body.appendChild(tr);
+      return;
+    }
+    arr.forEach(function(r){
+      var tr = document.createElement('tr');
+      var c1 = document.createElement('td'); c1.textContent = r.desc || '—';
+      var c2 = document.createElement('td'); c2.className = 'r'; c2.textContent = fmt(r.amount || 0, false);
+      tr.appendChild(c1); tr.appendChild(c2); body.appendChild(tr);
+    });
+    var tot = document.createElement('tr'); tot.className = 'tot';
+    var t1 = document.createElement('td'); t1.textContent = 'TOTAL';
+    var t2 = document.createElement('td'); t2.className = 'r'; t2.textContent = fmt(sumRows(arr), false);
+    tot.appendChild(t1); tot.appendChild(t2); body.appendChild(tot);
+  }
+  function paint(){
+    var v = values(), t = totals();
+    $('pEmployer').textContent = v.employer || '—';
+    $('pEmployerAddr').textContent = v.employerAddr || '';
+    $('pEmployee').textContent = v.employee || '—';
+    $('pEmployeeAddr').textContent = v.employeeAddr || '';
+    $('pEmployeeId').textContent = v.employeeId || '';
+    $('pJobTitle').textContent = v.jobTitle || '';
+    $('pEmpInfoWrap').style.display = (v.employeeId || v.jobTitle) ? '' : 'none';
+    $('pPayDate').textContent = readableDate(v.payDate);
+    $('pPeriodTop').textContent = (v.periodFrom || v.periodTo) ? (readableDate(v.periodFrom) + ' – ' + readableDate(v.periodTo)) : '—';
+    $('earningsTotal').textContent = fmt(t.earnings, false);
+    $('deductionsTotal').textContent = fmt(t.deductions, false);
+    $('pNet').textContent = fmt(t.net, false);
+    $('pNetWords').textContent = wordsFor(t.net);
+    fillTable('pEarnBody', earnings);
+    fillTable('pDedBody', deductions);
+  }
+  function clearAll(){
+    IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
+    ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
+    $('confirmReal').checked = false;
+    earnings = [{desc:'', amount:''}];
+    deductions = [];
+    renderRows('earnings'); renderRows('deductions');
+    paint();
+  }
+  function setSample(){
+    Object.keys(SAMPLE).forEach(function(k){ $(k).value = SAMPLE[k]; });
+    var e = monthEdges();
+    $('periodFrom').value = e[0]; $('periodTo').value = e[1]; $('payDate').value = isoToday();
+    earnings = SAMPLE_EARN.map(function(r){ return {desc:r.desc, amount:r.amount}; });
+    deductions = SAMPLE_DED.map(function(r){ return {desc:r.desc, amount:r.amount}; });
+    $('confirmReal').checked = false;
+    renderRows('earnings'); renderRows('deductions'); paint();
+  }
+  function validate(){
+    var v = values(), t = totals();
+    if(!$('confirmReal').checked){
+      $('msg').textContent = 'Please confirm this payslip records wages actually paid.';
+      $('confirmReal').focus(); return false;
+    }
+    var need = ['employer','employee','periodFrom','periodTo','payDate'];
+    for(var i=0;i<need.length;i++){
+      if(!v[need[i]]){ $('msg').textContent = 'Please complete: ' + need[i].replace(/([A-Z])/g,' $1').toLowerCase() + '.'; $(need[i]).focus(); return false; }
+    }
+    if(!earnings.some(function(r){ return parseFloat(r.amount) > 0; })){ $('msg').textContent = 'Enter at least one earnings amount.'; return false; }
+    if(t.net < 0){ $('msg').textContent = 'Net pay is negative — check your earnings and deductions.'; return false; }
+    $('msg').textContent = '';
+    return true;
+  }
+  function drawTable(doc, title, arr, x, y, w){
+    var ci = currencyInfo();
+    var labelW = w - 30;
+    doc.setFillColor(244,247,251); doc.rect(x, y, w, 7.5, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(22,32,46);
+    doc.text(title, x+3, y+5);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(122,134,153);
+    doc.text('DESCRIPTION', x+3, y+12.5);
+    doc.text('AMOUNT', x+w-3, y+12.5, {align:'right'});
+    var yy = y + 19;
+    doc.setFontSize(8.5); doc.setTextColor(60,71,88);
+    arr.forEach(function(r){
+      var d = doc.splitTextToSize(r.desc || '—', labelW-5)[0] || '—';
+      doc.text(d, x+3, yy);
+      doc.text(fmt(r.amount || 0, true), x+w-3, yy, {align:'right'});
+      yy += 6.5;
+    });
+    doc.setDrawColor(22,32,46); doc.setLineWidth(0.5); doc.line(x, yy, x+w, yy);
+    yy += 5;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(22,32,46);
+    doc.text('TOTAL', x+3, yy);
+    doc.text(fmt(sumRows(arr), true), x+w-3, yy, {align:'right'});
+    return yy;
+  }
+  function buildPDF(){
+    var v = values(), t = totals();
+    if(!window.jspdf || !window.jspdf.jsPDF){
+      $('msg').textContent = 'PDF library unavailable — use the Print button and choose Save as PDF.';
+      return;
+    }
+    var doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+    var W = 210, M = 20, CW = W - 2*M;
+    var INK = [22,32,46], GREY = [122,134,153];
+
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(13);
+    doc.text(doc.splitTextToSize(v.employer || '—', 100)[0] || '—', M, 26);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
+    doc.text(doc.splitTextToSize(v.employerAddr || '', 100)[0] || '', M, 32);
+    doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor.apply(doc, INK);
+    doc.text('PAYSLIP', W-M, 26, {align:'right'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
+    doc.text(readableDate(v.periodFrom) + ' - ' + readableDate(v.periodTo), W-M, 32, {align:'right'});
+    doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, 37, W-M, 37);
+
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('EMPLOYEE', M, 47);
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(12);
+    doc.text(doc.splitTextToSize(v.employee || '—', CW)[0] || '—', M, 54);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    var extra = [v.employeeId ? ('ID: ' + v.employeeId) : '', v.jobTitle].filter(Boolean).join('   |   ');
+    if(extra) doc.text(extra, M, 60);
+    if(v.employeeAddr) doc.text(doc.splitTextToSize(v.employeeAddr, CW)[0], M, 66);
+    doc.setFontSize(9.5); doc.setTextColor.apply(doc, [74,85,102]);
+    doc.text('Pay date: ' + readableDate(v.payDate), W-M, 60, {align:'right'});
+
+    var colW = (CW - 12) / 2;
+    drawTable(doc, 'EARNINGS', earnings, M, 78, colW);
+    drawTable(doc, 'DEDUCTIONS', deductions, M + colW + 12, 78, colW);
+
+    var netY = 166;
+    doc.setFillColor(22,32,46); doc.rect(M, netY, CW, 24, 'F');
+    doc.setTextColor(184,194,210); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('NET PAY', M+6, netY+9);
+    doc.setTextColor(255,255,255); doc.setFontSize(18);
+    doc.text(fmt(t.net, true), M+6, netY+19);
+    doc.setTextColor(201,210,224); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.text(doc.splitTextToSize(wordsFor(t.net), CW/2)[0], M+CW/2, netY+19, {align:'right'});
+
+    doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
+    doc.line(M, 215, M+70, 215);
+    doc.line(W-M-55, 215, W-M, 215);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, GREY);
+    doc.text('Signature of employer / authorized signatory', M, 220);
+    doc.text('Date', W-M-55, 220);
+
+    doc.setDrawColor(228,232,238); doc.line(M, 270, W-M, 270);
+    doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
+    doc.text(doc.splitTextToSize('Record of wages actually paid. Not an employment verification or income proof letter.', CW)[0], M, 276);
+    doc.text('Generated with IncomeProof  ·  incomeproof.co', M, 282);
+    return doc;
+  }
+  function safeName(s){ return (s || 'payslip').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'payslip'; }
+
+  IDS.forEach(function(id){ $(id).addEventListener('input', paint); $(id).addEventListener('change', paint); });
+  $('addEarning').addEventListener('click', function(){ if(earnings.length < MAX){ earnings.push({desc:'', amount:''}); renderRows('earnings'); paint(); } });
+  $('addDeduction').addEventListener('click', function(){ if(deductions.length < MAX){ deductions.push({desc:'', amount:''}); renderRows('deductions'); paint(); } });
+  $('resetBtn').addEventListener('click', function(){ setSample(); $('msg').textContent = ''; });
+  $('clearBtn').addEventListener('click', function(){ clearAll(); $('msg').textContent = ''; });
+  $('dlBtn').addEventListener('click', function(){
+    if(!validate()) return;
+    var doc = buildPDF();
+    if(!doc) return;
+    try{
+      doc.save('payslip-' + safeName(values().employee) + '.pdf');
+      if(window.ipTrack)window.ipTrack({event:'download_click'});
+      $('msg').style.color = '#0e9f6e';
+      $('msg').textContent = 'PDF downloaded.';
+      setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
+    }catch(e){
+      $('msg').style.color = '#b42318';
+      $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
+    }
+  });
+  $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
+
+  clearAll();
+})();
+</script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script>
+<!-- IncomeProof event hooks (data-event dispatcher).
+     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
+     window.incomeproofTrack when defined. It makes NO network request: nothing is
+     recorded anywhere until an analytics tool is connected to dataLayer or
+     window.incomeproofTrack. -->
+<script>
+(function(){
+  var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};
+  function currentTool(){
+    var p=location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'');
+    if(p.charAt(p.length-1)!=='/'&&p.indexOf('/')!==-1&&TOOLS[p+'/'])p=p+'/';
+    if(TOOLS[p])return TOOLS[p];
+    if(/^\/(what-is-proof-of-employment-letter|how-to-write-employment-verification-letter|salary-verification-letter|employment-verification-letter)/.test(p))return 'guide';
+    return 'other';
+  }
+  function emit(detail){
+    detail.page=location.pathname;
+    detail.tool=detail.tool||currentTool();
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
+    if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
+  }
+  window.ipTrack=emit;
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
+    if(!el)return;
+    emit({event:el.getAttribute('data-event'),tool:el.getAttribute('data-tool')||'',label:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80),target:el.getAttribute('href')||''});
+  },true);
+})();
+</script>
+</body>
+</html>

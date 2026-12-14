@@ -1,0 +1,13 @@
+# Wrangler / Cloudflare Pages 本地缓存（含账号 ID，不入库）
+.wrangler/
+
+# 备份与打包产物
+*.zip
+*.bak
+*.bak-*
+*.bak_*
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy | IncomeProof</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://incomeproof.co/privacy">
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1a2332;line-height:1.7;margin:0;background:#f6f8fa}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:30px} h2{margin-top:32px;font-size:20px}
+  p,li{color:#3c4656;font-size:15px}
+  a{color:#1d4ed8}
+  header{background:#fff;border-bottom:1px solid #e4e8ee;padding:14px 20px}
+  header a{font-weight:800;font-size:18px;color:#1a2332;text-decoration:none} header a span{color:#1d4ed8}
+</style>
+</head>
+<body>
+<header><a href="/">Income<span>Proof</span></a></header>
+<div class="wrap">
+<h1>Privacy Policy</h1>
+<p><em>Last updated: November 26, 2026</em></p>
+
+<h2>Short version</h2>
+<p>The information you type into our document tools never leaves your browser. Everything is processed locally on your device — we do not store, transmit, or see it. There is no account and no payment on this site.</p>
+
+<h2>1. Information we do NOT collect</h2>
+<p>The names, amounts, dates and any other details you enter into the document tools are processed entirely in your browser using JavaScript. They are not sent to our servers and are not saved after you close the page.</p>
+
+<h2>2. Analytics</h2>
+<p>We use aggregate, privacy-friendly analytics to count page visits and understand which guides are useful. This data does not identify you personally. Our hosting provider may log standard technical request data (such as IP address and browser type) for security and operation.</p>
+
+<h2>3. Advertising</h2>
+<p>This site may display advertisements. Advertising partners may use cookies or similar technologies to serve relevant ads, subject to their own privacy policies. You can control cookies through your browser settings.</p>
+
+<h2>4. Local storage</h2>
+<p>Our tools do not require an account and do not need to store your document data. Any temporary data used for a preview stays in your browser and is not shared with anyone.</p>
+
+<h2>5. Data retention</h2>
+<p>Because document details are never transmitted to us, there is nothing for us to retain.</p>
+
+<h2>6. Your rights</h2>
+<p>Depending on your jurisdiction (for example the EU/EEA under GDPR or California under CCPA), you may have rights to access, correct, or delete personal data. Since we hold essentially no personal data, most of these rights are not applicable; you may still contact us and we will assist where possible.</p>
+
+<h2>7. Children</h2>
+<p>The Service is not directed at children under 16, and we do not knowingly collect data from them.</p>
+
+<h2>8. Changes to this policy</h2>
+<p>We may update this policy as the Service evolves. The "last updated" date above will always reflect the current version.</p>
+
+<h2>9. Contact</h2>
+<p>Privacy questions: <a href="mailto:hello@incomeproof.co">hello@incomeproof.co</a></p>
+</div>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script><!-- IncomeProof event hooks (data-event dispatcher).
+     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
+     window.incomeproofTrack when defined. It makes NO network request: nothing is
+     recorded anywhere until an analytics tool is connected to dataLayer or
+     window.incomeproofTrack. -->
+<script>
+(function(){
+  var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};
+  function currentTool(){
+    var p=location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'');
+    if(p.charAt(p.length-1)!=='/'&&p.indexOf('/')!==-1&&TOOLS[p+'/'])p=p+'/';
+    if(TOOLS[p])return TOOLS[p];
+    if(/^\/(what-is-proof-of-employment-letter|how-to-write-employment-verification-letter|salary-verification-letter|employment-verification-letter)/.test(p))return 'guide';
+    return 'other';
+  }
+  function emit(detail){
+    detail.page=location.pathname;
+    detail.tool=detail.tool||currentTool();
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
+    if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
+  }
+  window.ipTrack=emit;
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
+    if(!el)return;
+    emit({event:el.getAttribute('data-event'),tool:el.getAttribute('data-tool')||'',label:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80),target:el.getAttribute('href')||''});
+  },true);
+})();
+</script>
+</body>
+</html>

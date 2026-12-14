@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Rent Receipt Generator — Make a Rent Receipt PDF | IncomeProof</title>
+<meta name="description" content="Create a free rent receipt PDF in your browser. Enter landlord, tenant, property and payment details, preview instantly and download a clean PDF. No sign-up, no watermark overlay, nothing uploaded.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://incomeproof.co/rent-receipt/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' fill='%23ffffff' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Roboto,sans-serif'%3EIP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IncomeProof">
+<meta property="og:title" content="Free Rent Receipt Generator — Download a PDF Receipt">
+<meta property="og:description" content="Fill in the details, preview instantly and download a clean rent receipt PDF. Free, private and browser-based.">
+<meta property="og:url" content="https://incomeproof.co/rent-receipt/">
+<meta property="og:image" content="https://incomeproof.co/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Rent Receipt Generator">
+<meta name="twitter:description" content="Make a rent receipt PDF in your browser. No sign-up, no watermark overlay, nothing uploaded.">
+<meta name="twitter:image" content="https://incomeproof.co/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Rent Receipt Generator","url":"https://incomeproof.co/rent-receipt/","applicationCategory":"BusinessApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","description":"Free browser-based rent receipt generator. Enter the details of a real rent payment, preview the receipt and download a PDF. All processing happens locally in your browser.","featureList":["Live receipt preview","Amount written in words","A4 PDF download (prints cleanly on US Letter)","Print to PDF","No sign-up, no watermark overlay","Local-only processing"],"offers":[{"@type":"Offer","price":"0","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"IncomeProof","url":"https://incomeproof.co/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is the rent receipt generator free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is completely free, with no sign-up and no paid unlock. No watermark — PDFs carry a small footer credit line. You can generate and download as many receipts as you need."}},
+{"@type":"Question","name":"Do I need to send my details to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The receipt is built entirely in your browser. Your entries are never uploaded, stored or shared."}},
+{"@type":"Question","name":"What should a rent receipt include?","acceptedAnswer":{"@type":"Answer","text":"A clear rent receipt records who paid, who received the payment, the property address, the period the rent covers, the amount and date, and the payment method."}},
+{"@type":"Question","name":"Can I print the receipt instead of downloading it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the Print button and choose Save as PDF in your browser. The print view contains only the receipt, with no page navigation or advertising."}},
+{"@type":"Question","name":"Does this tool create employment or income proof letters?","acceptedAnswer":{"@type":"Answer","text":"No. It only creates rent receipts for actual rent payments. It does not generate employment verification letters, income proof letters or any document that impersonates an employer."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://incomeproof.co/"},{"@type":"ListItem","position":2,"name":"Rent Receipt Generator","item":"https://incomeproof.co/rent-receipt/"}]}
+</script>
+<style>
+  :root{
+    --ink:#1a2332; --muted:#5b6472; --line:#e4e8ee; --bg:#f6f8fa;
+    --brand:#1d4ed8; --brand-dark:#173db0; --green:#0e9f6e; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--brand)}
+  .nav a.cta{background:var(--brand);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+  .nav a.cta:hover{background:var(--brand-dark)}
+  .nav-links{display:flex;gap:24px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav-links a:hover{color:var(--brand)}
+  @media(max-width:680px){.nav-links{display:none}}
+  .crumb{font-size:13px;color:var(--muted);padding:18px 0 0}
+  .crumb a{color:var(--muted);text-decoration:none}
+  .crumb a:hover{color:var(--brand)}
+  .hero{padding:22px 0 10px;text-align:center}
+  .hero h1{font-size:34px;line-height:1.22;font-weight:800;letter-spacing:-0.5px}
+  .hero h1 em{color:var(--brand);font-style:normal}
+  .hero p.sub{color:var(--muted);font-size:16.5px;max-width:680px;margin:12px auto 0}
+  .badges{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  .notice{background:#fff8ec;border:1px solid #f0d9a8;border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:#6b5426}
+  .notice b{color:#5a4318}
+  .adslot{min-height:90px;margin:20px 0;border:1px dashed #cfd6e0;border-radius:10px;background:#fbfcfe;display:flex;align-items:center;justify-content:center;color:#aab2c0;font-size:12.5px}
+  .tool-grid{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start;margin:22px 0}
+  @media(max-width:940px){.tool-grid{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+  .panel h2{font-size:19px;margin-bottom:4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .fld{display:block;margin-bottom:13px}
+  .fld>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld input,.fld select,.fld textarea{width:100%;border:1px solid #d5dbe4;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+  .fld textarea{resize:vertical;min-height:58px}
+  .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .divider{border:0;border-top:1px solid var(--line);margin:20px 0}
+  .confirm{display:flex;gap:9px;align-items:flex-start;background:#f6fbf8;border:1px solid #cfe8dc;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#315c49;margin:4px 0 14px}
+  .confirm input{margin-top:3px;flex:none;width:15px;height:15px;accent-color:var(--green)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;border:1px solid transparent}
+  .btn-primary{background:var(--brand);color:#fff;flex:1;min-width:170px}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-secondary{background:#fff;color:var(--ink);border-color:#d5dbe4}
+  .btn-secondary:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-ghost{background:transparent;color:var(--muted);padding-left:6px;padding-right:6px}
+  .btn-ghost:hover{color:var(--brand)}
+  .msg{font-size:13px;color:#b42318;min-height:20px;margin-top:8px}
+  .preview-panel h2{display:flex;justify-content:space-between;align-items:center}
+  .preview-panel .hint{margin-bottom:14px}
+  .paper{background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:36px 38px 30px;min-height:640px;color:#16202e}
+  .p-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #16202e;padding-bottom:10px}
+  .p-brand{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#6b7688}
+  .p-title{font-size:27px;font-weight:800;letter-spacing:-.5px;margin:18px 0 6px}
+  .p-meta{display:flex;gap:26px;font-size:12.5px;color:#4a5566;margin-bottom:26px}
+  .p-meta b{color:#16202e}
+  .p-lab{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#7a8699;margin-bottom:3px}
+  .p-block{margin-bottom:20px}
+  .p-name{font-size:16px;font-weight:700}
+  .p-val{font-size:13px;color:#3c4758;white-space:pre-line}
+  .p-amt{background:#f4f7fb;border-left:4px solid var(--brand);padding:15px 18px;margin:6px 0 22px}
+  .p-amt .big{font-size:25px;font-weight:800;letter-spacing:-.4px}
+  .p-amt .words{font-size:12.5px;color:#4a5566;margin-top:2px}
+  .p-sign{margin-top:52px;display:flex;justify-content:space-between;gap:30px}
+  .p-line{border-top:1px solid #8a94a5;width:210px;padding-top:7px;font-size:11px;color:#667287}
+  .p-foot{border-top:1px solid #e4e8ee;margin-top:44px;padding-top:10px;font-size:10px;color:#8b95a5;display:flex;justify-content:space-between;gap:12px}
+  section.info{padding:34px 0 8px}
+  section.info h2{font-size:24px;margin-bottom:16px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:9px}
+  .faq summary{font-weight:700;cursor:pointer;font-size:15px}
+  .faq p{margin-top:9px;color:#3c4656;font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px;background:#fff;margin-top:34px}
+  footer .links a{color:var(--muted);margin-right:18px;text-decoration:none}
+  footer .links a:hover{color:var(--brand)}
+  .disclaimer{margin-top:10px;font-size:12px;color:#8891a0}
+  @media print{
+    header,.crumb,.hero,.notice,.adslot,.form-panel,.preview-panel>h2,.preview-panel>.hint,.faq,footer,.no-print,.crumb{display:none!important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .tool-grid{display:block;margin:0}
+    .panel{border:0;padding:0}
+    .paper{border:0;box-shadow:none;padding:0;min-height:0}
+    @page{size:A4;margin:16mm}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/">Income<span>Proof</span></a>
+    <nav class="nav-links"><a href="/#tools">Document tools</a><a href="/#guides">Guides</a><a href="/terms">Terms</a></nav>
+    <a class="cta" href="/#tools">All tools</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumb"><a href="/">Home</a> / Rent Receipt Generator</div>
+
+  <div class="hero">
+    <h1>Rent receipt generator — <em>free PDF download</em></h1>
+    <p class="sub">Fill in the details of a rent payment that actually took place, see the receipt instantly, and download a clean PDF. Everything happens in your browser.</p>
+    <div class="badges">
+      <span class="badge">✓ Free — no watermark, footer credit only</span>
+      <span class="badge">✓ No sign-up</span>
+      <span class="badge">✓ Nothing uploaded</span>
+      <span class="badge">✓ A4 (prints cleanly on US Letter)</span>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>Use for real payments only.</b> This tool records rent you have actually paid or received. Do not use it to create false records. It does not produce employment letters, income proof letters, or any document that impersonates a landlord, employer or organization.
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <div class="tool-grid">
+    <section class="panel form-panel">
+      <h2>Receipt details</h2>
+      <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
+
+      <label class="fld two">
+        <div><span>Receipt no.</span><input id="receiptNo" placeholder="RR-2026-001" maxlength="40"></div>
+        <div><span>Date paid</span><input id="paidDate" type="date"></div>
+      </label>
+
+      <label class="fld"><span>Landlord / payee name</span><input id="landlord" placeholder="Jane Morgan" maxlength="80"></label>
+      <label class="fld"><span>Landlord address</span><input id="landlordAddr" placeholder="18 Maple Road, Springfield" maxlength="140"></label>
+      <label class="fld"><span>Tenant / payer name</span><input id="tenant" placeholder="Alex Chen" maxlength="80"></label>
+      <label class="fld"><span>Rental property address</span><input id="property" placeholder="42 Oak Avenue, Apt 3, Springfield" maxlength="160"></label>
+
+      <label class="fld two">
+        <div><span>Rent period from</span><input id="periodFrom" type="date"></div>
+        <div><span>Rent period to</span><input id="periodTo" type="date"></div>
+      </label>
+
+      <label class="fld two">
+        <div><span>Amount paid</span><input id="amount" type="number" min="0" step="0.01" placeholder="1500"></div>
+        <div><span>Currency</span>
+          <select id="currency">
+            <option value="USD">USD — $</option>
+            <option value="EUR">EUR — €</option>
+            <option value="GBP">GBP — £</option>
+            <option value="INR">INR — ₹</option>
+            <option value="CAD">CAD — C$</option>
+            <option value="AUD">AUD — A$</option>
+            <option value="SGD">SGD — S$</option>
+          </select>
+        </div>
+      </label>
+
+      <label class="fld"><span>Payment method</span>
+        <select id="method">
+          <option>Bank transfer</option>
+          <option>Cash</option>
+          <option>Cheque</option>
+          <option>Card</option>
+          <option>Online payment</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label class="fld"><span>Note (optional)</span><textarea id="note" maxlength="240" placeholder="e.g. Monthly rent for November 2026"></textarea></label>
+
+      <hr class="divider">
+
+      <label class="confirm">
+        <input type="checkbox" id="confirmReal">
+        <span>I confirm these details record an actual rent payment made on the date shown.</span>
+      </label>
+
+      <div class="btns">
+        <button class="btn-primary" id="dlBtn">Download PDF</button>
+        <button class="btn-secondary" id="printBtn">Print</button>
+        <button class="btn-ghost" id="resetBtn" type="button">Fill example</button>
+        <button class="btn-ghost" id="clearBtn" type="button">Clear all</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel preview-panel">
+      <h2>Live preview <span class="badge">A4</span></h2>
+      <p class="hint">This is exactly what your PDF will look like.</p>
+
+      <div class="paper" id="paper">
+        <div class="p-top">
+          <div class="p-brand">INCOMEPROOF · RENT RECORD</div>
+          <div class="p-brand" id="pNo">RR-2026-001</div>
+        </div>
+        <div class="p-title">RENT RECEIPT</div>
+        <div class="p-meta"><span>Date: <b id="pDate">—</b></span><span>Receipt no.: <b id="pReceipt">—</b></span></div>
+
+        <div class="p-block">
+          <div class="p-lab">Received from (tenant)</div>
+          <div class="p-name" id="pTenant">—</div>
+        </div>
+
+        <div class="p-block">
+          <div class="p-lab">Received by (landlord / payee)</div>
+          <div class="p-name" id="pLandlord" style="font-size:14px">—</div>
+          <div class="p-val" id="pLandlordAddr"></div>
+        </div>
+
+        <div class="p-block">
+          <div class="p-lab">Towards rent for the property at</div>
+          <div class="p-val" id="pProperty">—</div>
+          <div class="p-val" id="pPeriod"></div>
+        </div>
+
+        <div class="p-amt">
+          <div class="p-lab">Amount received</div>
+          <div class="big" id="pAmount">—</div>
+          <div class="words" id="pWords"></div>
+          <div class="words" id="pMethod" style="margin-top:8px"></div>
+        </div>
+
+        <div class="p-block" id="pNoteWrap" style="display:none">
+          <div class="p-lab">Note</div>
+          <div class="p-val" id="pNote"></div>
+        </div>
+
+        <div class="p-sign">
+          <div class="p-line">Signature of landlord / agent</div>
+          <div class="p-line" style="width:150px">Date</div>
+        </div>
+
+        <div class="p-foot">
+          <span>Record of an actual rent payment. Not an employment or income verification document.</span>
+          <span id="pGen">Generated with IncomeProof</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <section class="info faq">
+    <h2>Rent receipt FAQ</h2>
+    <details open><summary>Is this rent receipt generator really free?</summary>
+      <p>Yes. No sign-up, no paid unlock. No watermark — PDFs carry a small "Generated with IncomeProof" footer line. Download or print as many receipts as you need.</p></details>
+    <details><summary>What information should I enter?</summary>
+      <p>Enter the landlord or payee name and address, the tenant or payer name, the rental property address, the rent period, the amount and date paid, and how the payment was made. An optional note can hold a reference number or memo.</p></details>
+    <details><summary>Does anything get uploaded?</summary>
+      <p>No. The PDF is built in your browser with a local script. Nothing you type is sent to a server or stored by us.</p></details>
+    <details><summary>Can I use this for HRA, reimbursement or tax records?</summary>
+      <p>A rent receipt is commonly used as a supporting record for reimbursement claims and personal bookkeeping. Requirements vary by country and organization, so check what the receiving party asks for before relying on it.</p></details>
+    <details><summary>How do I save as PDF instead of downloading?</summary>
+      <p>Click Print and choose “Save as PDF” in your browser’s print dialog. The print version contains only the receipt — no navigation, buttons or ad space.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="display:flex;gap:50px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px">Tools</div>
+        <div class="links"><a href="/rent-receipt/">Rent receipt</a><a href="/payment-receipt/">Payment receipt</a><a href="/payslip/">Payslip</a><a href="/document-formatter/">Document formatter</a><a href="/#tools">All document tools</a></div>
+      </div>
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px">IncomeProof</div>
+        <div class="links"><a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:hello@incomeproof.co">Contact</a></div>
+        <div class="disclaimer">© 2026 IncomeProof. Templates only — not legal advice. Enter accurate information; do not use these tools to create false documents.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var IDS = ['receiptNo','paidDate','landlord','landlordAddr','tenant','property','periodFrom','periodTo','amount','currency','method','note'];
+  var SAMPLE = {
+    receiptNo:'RR-2026-001', landlord:'Jane Morgan', landlordAddr:'18 Maple Road, Springfield',
+    tenant:'Alex Chen', property:'42 Oak Avenue, Apt 3, Springfield', amount:'1500',
+    currency:'USD', method:'Bank transfer', note:''
+  };
+  var CUR = {
+    USD:{s:'$', n:'US Dollars'}, EUR:{s:'€', n:'Euros'}, GBP:{s:'£', n:'Pounds Sterling'},
+    INR:{s:'₹', n:'Indian Rupees'}, CAD:{s:'C$', n:'Canadian Dollars'},
+    AUD:{s:'A$', n:'Australian Dollars'}, SGD:{s:'S$', n:'Singapore Dollars'}
+  };
+  var ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  var TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+
+  function isoToday(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function monthEdges(){
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    var last = new Date(y, m+1, 0).getDate();
+    return [
+      y + '-' + String(m+1).padStart(2,'0') + '-01',
+      y + '-' + String(m+1).padStart(2,'0') + '-' + String(last).padStart(2,'0')
+    ];
+  }
+  function readableDate(v){
+    if(!v) return '—';
+    var p = v.split('-');
+    if(p.length !== 3) return v;
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var mm = parseInt(p[1],10) - 1;
+    if(mm < 0 || mm > 11) return v;
+    return parseInt(p[2],10) + ' ' + months[mm] + ' ' + p[0];
+  }
+  function under1000(n){
+    var out = [];
+    if(n >= 100){ out.push(ONES[Math.floor(n/100)] + ' Hundred'); n = n % 100; }
+    if(n >= 20){
+      var t = TENS[Math.floor(n/10)];
+      out.push(n % 10 ? t + '-' + ONES[n % 10] : t);
+    } else if(n > 0){ out.push(ONES[n]); }
+    return out.join(' ');
+  }
+  function numWords(num){
+    var n = Math.floor(Math.abs(Number(num) || 0));
+    if(n === 0) return 'Zero';
+    var scales = [[1000000000,'Billion'],[1000000,'Million'],[1000,'Thousand']];
+    var parts = [];
+    for(var i=0;i<scales.length;i++){
+      if(n >= scales[i][0]){
+        parts.push(numWords(Math.floor(n / scales[i][0])) + ' ' + scales[i][1]);
+        n = n % scales[i][0];
+      }
+    }
+    if(n > 0) parts.push(under1000(n));
+    return parts.join(' ');
+  }
+  function amountValues(){
+    var code = $('currency').value;
+    var c = CUR[code] || {s:'', n:''};
+    var raw = parseFloat($('amount').value);
+    if(isNaN(raw) || raw < 0) raw = 0;
+    var fixed = raw.toFixed(2);
+    var symbol = c.s;
+    var num = Number(fixed).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+    var figure = symbol + num;
+    var cents = fixed.split('.')[1] || '00';
+    var words = numWords(raw) + ' ' + c.n + ' and ' + cents + '/100';
+    return {figure:figure, pdfFigure:(code === 'INR' ? 'Rs. ' : symbol) + num, words:words, code:code, raw:raw};
+  }
+  function values(){
+    var o = {};
+    IDS.forEach(function(id){ o[id] = ($(id).value || '').trim(); });
+    return o;
+  }
+  function paint(){
+    var v = values(), a = amountValues();
+    $('pNo').textContent = v.receiptNo || '—';
+    $('pReceipt').textContent = v.receiptNo || '—';
+    $('pDate').textContent = readableDate(v.paidDate);
+    $('pTenant').textContent = v.tenant || '—';
+    $('pLandlord').textContent = v.landlord || '—';
+    $('pLandlordAddr').textContent = v.landlordAddr || '';
+    $('pProperty').textContent = v.property || '—';
+    $('pPeriod').textContent = (v.periodFrom || v.periodTo) ? ('Rent period: ' + readableDate(v.periodFrom) + ' to ' + readableDate(v.periodTo)) : '';
+    $('pAmount').textContent = a.figure;
+    $('pWords').textContent = a.words;
+    $('pMethod').textContent = v.method ? ('Paid by ' + v.method.toLowerCase()) : '';
+    if(v.note){ $('pNoteWrap').style.display = ''; $('pNote').textContent = v.note; }
+    else { $('pNoteWrap').style.display = 'none'; }
+  }
+  function clearAll(){
+    IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
+    ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
+    $('confirmReal').checked = false;
+    paint();
+  }
+  function setSample(){
+    Object.keys(SAMPLE).forEach(function(k){ $(k).value = SAMPLE[k]; });
+    var t = isoToday(), e = monthEdges();
+    $('paidDate').value = t; $('periodFrom').value = e[0]; $('periodTo').value = e[1];
+    $('confirmReal').checked = false;
+    paint();
+  }
+  function validate(){
+    var v = values();
+    if(!$('confirmReal').checked){
+      $('msg').textContent = 'Please confirm that this receipt records an actual rent payment.';
+      $('confirmReal').focus();
+      return false;
+    }
+    var need = ['landlord','tenant','property','paidDate','amount'];
+    for(var i=0;i<need.length;i++){
+      if(!v[need[i]]){ $('msg').textContent = 'Please complete: ' + need[i].replace(/([A-Z])/g,' $1').toLowerCase() + '.'; $(need[i]).focus(); return false; }
+    }
+    if(parseFloat(v.amount) <= 0){ $('msg').textContent = 'Amount must be greater than zero.'; $('amount').focus(); return false; }
+    $('msg').textContent = '';
+    return true;
+  }
+  function lines(doc, text, width, size){
+    doc.setFontSize(size);
+    return doc.splitTextToSize(text || '—', width);
+  }
+  function buildPDF(){
+    var v = values(), a = amountValues();
+    if(!window.jspdf || !window.jspdf.jsPDF){
+      $('msg').textContent = 'PDF library unavailable — use the Print button and choose Save as PDF.';
+      return;
+    }
+    var doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+    var W = 210, M = 20, CW = W - 2*M;
+    var INK = [22,32,46], GREY = [122,134,153];
+
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('INCOMEPROOF  /  RENT RECORD', M, 18);
+    doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, 21, W-M, 21);
+
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(23);
+    doc.text('RENT RECEIPT', M, 38);
+
+    doc.setFont('helvetica','normal'); doc.setFontSize(10);
+    doc.text('Date: ' + readableDate(v.paidDate), M, 48);
+    doc.text('Receipt no.: ' + (v.receiptNo || '—'), M, 54);
+
+    var y = 68;
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('RECEIVED FROM (TENANT)', M, y);
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(13);
+    doc.text(doc.splitTextToSize(v.tenant || '—', CW)[0] || '—', M, y+7);
+
+    y = 92;
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('RECEIVED BY (LANDLORD / PAYEE)', M, y);
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11.5);
+    doc.text(doc.splitTextToSize(v.landlord || '—', CW)[0] || '—', M, y+7);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+    var la = lines(doc, v.landlordAddr, CW, 9.5);
+    if(la.length) doc.text(la.slice(0,2), M, y+14);
+
+    y = 122;
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('TOWARDS RENT FOR THE PROPERTY AT', M, y);
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','normal'); doc.setFontSize(11);
+    var pa = lines(doc, v.property, CW, 11);
+    doc.text(pa.slice(0,2), M, y+7);
+    if(v.periodFrom || v.periodTo){
+      doc.setFontSize(9.5); doc.setTextColor.apply(doc, [74,85,102]);
+      doc.text('Rent period: ' + readableDate(v.periodFrom) + ' to ' + readableDate(v.periodTo), M, y+7 + pa.slice(0,2).length*5 + 4);
+    }
+
+    doc.setFillColor(244,247,251);
+    doc.rect(M, 147, CW, 26, 'F');
+    doc.setDrawColor(29,78,216); doc.setLineWidth(1.2); doc.line(M, 147, M, 173);
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('AMOUNT RECEIVED', M+6, 155);
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(19);
+    doc.text(a.pdfFigure, M+6, 165);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, [74,85,102]);
+    doc.text(doc.splitTextToSize(a.words, CW-12)[0], M+6, 170.5);
+
+    var yy = 185;
+    doc.setFontSize(10); doc.setTextColor.apply(doc, INK);
+    doc.text('Paid by: ' + (v.method || '—'), M, yy);
+    if(v.note){
+      yy += 10;
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, GREY);
+      doc.text('NOTE', M, yy);
+      doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, INK);
+      doc.text(lines(doc, v.note, CW, 9.5).slice(0,3), M, yy+6);
+      yy += 22;
+    }
+
+    var sigY = Math.max(215, yy + 18);
+    doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
+    doc.line(M, sigY, M+70, sigY);
+    doc.line(W-M-55, sigY, W-M, sigY);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, GREY);
+    doc.text('Signature of landlord / agent', M, sigY+5);
+    doc.text('Date', W-M-55, sigY+5);
+
+    doc.setDrawColor(228,232,238); doc.line(M, 270, W-M, 270);
+    doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
+    doc.text(doc.splitTextToSize('Record of an actual rent payment. Not an employment or income verification document.', CW)[0], M, 276);
+    doc.text('Generated with IncomeProof  ·  incomeproof.co', M, 282);
+
+    return doc;
+  }
+  function safeName(s){ return (s || 'rent-receipt').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'rent-receipt'; }
+
+  IDS.forEach(function(id){ $(id).addEventListener('input', paint); $(id).addEventListener('change', paint); });
+  $('resetBtn').addEventListener('click', function(){ setSample(); $('msg').textContent = ''; });
+  $('clearBtn').addEventListener('click', function(){ clearAll(); $('msg').textContent = ''; });
+  $('dlBtn').addEventListener('click', function(){
+    if(!validate()) return;
+    var doc = buildPDF();
+    if(!doc) return;
+    try{
+      doc.save('rent-receipt-' + safeName(values().receiptNo) + '.pdf');
+      if(window.ipTrack)window.ipTrack({event:'download_click'});
+      $('msg').style.color = '#0e9f6e';
+      $('msg').textContent = 'PDF downloaded.';
+      setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
+    }catch(e){
+      $('msg').style.color = '#b42318';
+      $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
+    }
+  });
+  $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
+
+  clearAll();
+})();
+</script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script>
+<!-- IncomeProof event hooks (data-event dispatcher).
+     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
+     window.incomeproofTrack when defined. It makes NO network request: nothing is
+     recorded anywhere until an analytics tool is connected to dataLayer or
+     window.incomeproofTrack. -->
+<script>
+(function(){
+  var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};
+  function currentTool(){
+    var p=location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'');
+    if(p.charAt(p.length-1)!=='/'&&p.indexOf('/')!==-1&&TOOLS[p+'/'])p=p+'/';
+    if(TOOLS[p])return TOOLS[p];
+    if(/^\/(what-is-proof-of-employment-letter|how-to-write-employment-verification-letter|salary-verification-letter|employment-verification-letter)/.test(p))return 'guide';
+    return 'other';
+  }
+  function emit(detail){
+    detail.page=location.pathname;
+    detail.tool=detail.tool||currentTool();
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
+    if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
+  }
+  window.ipTrack=emit;
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
+    if(!el)return;
+    emit({event:el.getAttribute('data-event'),tool:el.getAttribute('data-tool')||'',label:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80),target:el.getAttribute('href')||''});
+  },true);
+})();
+</script>
+</body>
+</html>

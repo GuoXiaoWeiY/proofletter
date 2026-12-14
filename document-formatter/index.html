@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Document Formatter — Lay Out a Formal Letter &amp; Download PDF | IncomeProof</title>
+<meta name="description" content="Format a clear, professional letter or document in your browser. Add headings, dates, contact details and a sign-off, preview instantly and download a PDF. Free, private, no sign-up.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://incomeproof.co/document-formatter/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' fill='%23ffffff' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Roboto,sans-serif'%3EIP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IncomeProof">
+<meta property="og:title" content="Free Document Formatter — Format a Letter, Download a PDF">
+<meta property="og:description" content="Lay out headings, dates, contact details and a sign-off, see the result instantly and download a clean PDF. Free, private and browser-based.">
+<meta property="og:url" content="https://incomeproof.co/document-formatter/">
+<meta property="og:image" content="https://incomeproof.co/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Document Formatter">
+<meta name="twitter:description" content="Format a professional letter or document in your browser and download a PDF. No sign-up, no watermark overlay, nothing uploaded.">
+<meta name="twitter:image" content="https://incomeproof.co/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Document Formatter","url":"https://incomeproof.co/document-formatter/","applicationCategory":"BusinessApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","description":"Free browser-based document and letter formatter. Add a heading, date, sender and recipient details, body text and a sign-off, preview the layout and download a PDF. All processing happens locally in your browser.","featureList":["Live document preview","Correct heading, date and contact layout","Formal sign-off block","A4 PDF download with multi-page support","Print to PDF","No sign-up or watermark","Local-only processing"],"offers":[{"@type":"Offer","price":"0","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"IncomeProof","url":"https://incomeproof.co/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is the document formatter free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is completely free, with no sign-up and no paid unlock. No watermark — PDFs carry a small footer credit line. You can format and download as many documents as you need."}},
+{"@type":"Question","name":"What does a well-formatted formal letter include?","acceptedAnswer":{"@type":"Answer","text":"A clear formal letter normally has a heading or subject line, the sender's name and contact details, the date, the recipient's name and address, a short body with one idea per paragraph, and a polite sign-off followed by your typed name."}},
+{"@type":"Question","name":"Does anything get uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The document is laid out and the PDF is built entirely in your browser. Nothing you type is sent to a server, stored or shared."}},
+{"@type":"Question","name":"Can I save as PDF instead of downloading?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the Print button and choose Save as PDF in your browser. The print view contains only the document, with no navigation or advertising."}},
+{"@type":"Question","name":"Does this tool create signatures or proof of employment?","acceptedAnswer":{"@type":"Answer","text":"No. It only lays out text you write yourself and leaves a blank line for a handwritten signature. It does not generate signatures, employer details, salary figures, employment verification letters or income proof."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://incomeproof.co/"},{"@type":"ListItem","position":2,"name":"Document Formatter","item":"https://incomeproof.co/document-formatter/"}]}
+</script>
+<style>
+  :root{
+    --ink:#1a2332; --muted:#5b6472; --line:#e4e8ee; --bg:#f6f8fa;
+    --brand:#1d4ed8; --brand-dark:#173db0; --green:#0e9f6e; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--brand)}
+  .nav a.cta{background:var(--brand);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+  .nav a.cta:hover{background:var(--brand-dark)}
+  .nav-links{display:flex;gap:24px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav-links a:hover{color:var(--brand)}
+  @media(max-width:680px){.nav-links{display:none}}
+  .crumb{font-size:13px;color:var(--muted);padding:18px 0 0}
+  .crumb a{color:var(--muted);text-decoration:none}
+  .crumb a:hover{color:var(--brand)}
+  .hero{padding:22px 0 10px;text-align:center}
+  .hero h1{font-size:34px;line-height:1.22;font-weight:800;letter-spacing:-0.5px}
+  .hero h1 em{color:var(--brand);font-style:normal}
+  .hero p.sub{color:var(--muted);font-size:16.5px;max-width:700px;margin:12px auto 0}
+  .badges{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  .notice{background:#fff8ec;border:1px solid #f0d9a8;border-radius:12px;padding:16px 20px;margin:20px 0;font-size:14px;color:#6b5426}
+  .notice b{color:#5a4318}
+  .adslot{min-height:90px;margin:20px 0;border:1px dashed #cfd6e0;border-radius:10px;background:#fbfcfe;display:flex;align-items:center;justify-content:center;color:#aab2c0;font-size:12.5px}
+  .tool-grid{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start;margin:22px 0}
+  @media(max-width:940px){.tool-grid{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+  .panel h2{font-size:19px;margin-bottom:4px}
+  .panel .hint{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .fld{display:block;margin-bottom:13px}
+  .fld>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld input,.fld select,.fld textarea{width:100%;border:1px solid #d5dbe4;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+  .fld textarea{resize:vertical;min-height:58px}
+  .fld textarea.body{min-height:130px;line-height:1.5}
+  .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .divider{border:0;border-top:1px solid var(--line);margin:20px 0}
+  .confirm{display:flex;gap:9px;align-items:flex-start;background:#f6fbf8;border:1px solid #cfe8dc;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#315c49;margin:4px 0 14px}
+  .confirm input{margin-top:3px;flex:none;width:15px;height:15px;accent-color:var(--green)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;border:1px solid transparent}
+  .btn-primary{background:var(--brand);color:#fff;flex:1;min-width:170px}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-secondary{background:#fff;color:var(--ink);border-color:#d5dbe4}
+  .btn-secondary:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-ghost{background:transparent;color:var(--muted);padding-left:6px;padding-right:6px}
+  .btn-ghost:hover{color:var(--brand)}
+  .msg{font-size:13px;color:#b42318;min-height:20px;margin-top:8px}
+  .preview-panel h2{display:flex;justify-content:space-between;align-items:center}
+  .preview-panel .hint{margin-bottom:14px}
+  .paper{background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:36px 38px 30px;min-height:640px;color:#16202e}
+  .p-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #16202e;padding-bottom:10px}
+  .p-brand{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#6b7688}
+  .p-sender{margin-top:24px}
+  .p-name{font-size:15px;font-weight:700}
+  .p-val{font-size:12.5px;color:#3c4758;white-space:pre-line}
+  .p-date{text-align:right;font-size:12.5px;color:#4a5566;margin:14px 0 22px}
+  .p-lab{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#7a8699;margin-bottom:3px}
+  .p-recipient{margin-bottom:20px;padding-left:12px;border-left:3px solid #e4e8ee}
+  .p-subject{font-size:13px;font-weight:700;margin:4px 0 18px}
+  .p-body{font-size:13px;line-height:1.75;white-space:pre-line;min-height:170px}
+  .p-close{margin-top:34px}
+  .p-closing{font-size:13px;margin-bottom:26px}
+  .p-signline{width:210px;border-top:1px solid #8a94a5;padding-top:6px;font-size:10.5px;color:#667287;margin-bottom:6px}
+  .p-foot{border-top:1px solid #e4e8ee;margin-top:44px;padding-top:10px;font-size:10px;color:#8b95a5;display:flex;justify-content:space-between;gap:12px}
+  section.info{padding:34px 0 8px}
+  section.info h2{font-size:24px;margin-bottom:16px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:9px}
+  .faq summary{font-weight:700;cursor:pointer;font-size:15px}
+  .faq p{margin-top:9px;color:#3c4656;font-size:14.5px}
+  .tips{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:18px 0}
+  .tips h3{font-size:16px;margin-bottom:10px}
+  .tips ul{margin:0;padding-left:20px;color:#3c4656;font-size:14.5px}
+  .tips li{margin-bottom:6px}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px;background:#fff;margin-top:34px}
+  footer .links a{color:var(--muted);margin-right:18px;text-decoration:none}
+  footer .links a:hover{color:var(--brand)}
+  .disclaimer{margin-top:10px;font-size:12px;color:#8891a0}
+  @media print{
+    header,.crumb,.hero,.notice,.adslot,.form-panel,.preview-panel>h2,.preview-panel>.hint,.faq,.tips,footer,.no-print{display:none!important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .tool-grid{display:block;margin:0}
+    .panel{border:0;padding:0}
+    .paper{border:0;box-shadow:none;padding:0;min-height:0}
+    @page{size:A4;margin:16mm}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/">Income<span>Proof</span></a>
+    <nav class="nav-links"><a href="/#tools">Document tools</a><a href="/#guides">Guides</a><a href="/terms">Terms</a></nav>
+    <a class="cta" href="/#tools">All tools</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumb"><a href="/">Home</a> / Document Formatter</div>
+
+  <div class="hero">
+    <h1>Document formatter — <em>professional layout, free PDF</em></h1>
+    <p class="sub">Add a heading, date, contact details, your message and a sign-off. See the finished layout instantly and download a clean PDF — all in your browser.</p>
+    <div class="badges">
+      <span class="badge">✓ Free — no watermark, footer credit only</span>
+      <span class="badge">✓ No sign-up</span>
+      <span class="badge">✓ Nothing uploaded</span>
+      <span class="badge">✓ A4 (prints cleanly on US Letter)</span>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>For your own genuine correspondence.</b> This tool only lays out text you write yourself. It does not create signatures, employer details, salary figures, employment letters or income proof. A blank line is left for a handwritten signature after you download.
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <div class="tool-grid">
+    <section class="panel form-panel">
+      <h2>Document details</h2>
+      <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
+
+      <label class="fld two">
+        <div><span>Document type</span>
+          <select id="docType">
+            <option>Formal letter</option>
+            <option>Notice</option>
+            <option>Cover note</option>
+            <option>General document</option>
+          </select>
+        </div>
+        <div><span>Date</span><input id="docDate" type="date"></div>
+      </label>
+
+      <label class="fld"><span>Heading / title</span><input id="title" placeholder="Request for rent payment confirmation" maxlength="120"></label>
+
+      <label class="fld"><span>Your name (sender)</span><input id="senderName" placeholder="Alex Chen" maxlength="80"></label>
+      <label class="fld"><span>Your contact details (address, email, phone)</span><input id="senderContact" placeholder="42 Oak Avenue, Springfield · alex.chen@example.com · 555-0142" maxlength="180"></label>
+
+      <label class="fld"><span>Recipient name</span><input id="recipientName" placeholder="Bright Studio Ltd" maxlength="80"></label>
+      <label class="fld"><span>Recipient address / contact (optional)</span><input id="recipientContact" placeholder="9 Market Street, Springfield" maxlength="180"></label>
+
+      <label class="fld"><span>Subject / reference (optional)</span><input id="subject" placeholder="Flat 3B — rent period September 2026" maxlength="160"></label>
+
+      <label class="fld"><span>Your message</span><textarea class="body" id="body" maxlength="6000" placeholder="Dear Sir or Madam, ... write your message here. Leave a blank line between paragraphs."></textarea></label>
+
+      <label class="fld"><span>Sign-off</span>
+        <select id="closing">
+          <option>Kind regards</option>
+          <option>Yours sincerely</option>
+          <option>Yours faithfully</option>
+          <option>Best regards</option>
+          <option>Respectfully</option>
+        </select>
+      </label>
+
+      <label class="fld"><span>Your typed name (printed below the signature line)</span><input id="signName" placeholder="Alex Chen" maxlength="80"></label>
+
+      <hr class="divider">
+
+      <label class="confirm">
+        <input type="checkbox" id="confirmReal">
+        <span>I confirm this document contains only information I believe to be true and is for a lawful purpose. I understand no signature is generated.</span>
+      </label>
+
+      <div class="btns">
+        <button class="btn-primary" id="dlBtn">Download PDF</button>
+        <button class="btn-secondary" id="printBtn">Print</button>
+        <button class="btn-ghost" id="resetBtn" type="button">Fill example</button>
+        <button class="btn-ghost" id="clearBtn" type="button">Clear all</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel preview-panel">
+      <h2>Live preview <span class="badge">A4</span></h2>
+      <p class="hint">This is how your document will look in the PDF.</p>
+
+      <div class="paper" id="paper">
+        <div class="p-top">
+          <div class="p-brand">INCOMEPROOF · DOCUMENT FORMATTER</div>
+          <div class="p-brand" id="pType">Formal letter</div>
+        </div>
+
+        <div class="p-sender">
+          <div class="p-name" id="pSender">—</div>
+          <div class="p-val" id="pSenderContact"></div>
+        </div>
+        <div class="p-date" id="pDate">—</div>
+
+        <div class="p-recipient">
+          <div class="p-lab">To</div>
+          <div class="p-name" id="pRecipient" style="font-size:14px">—</div>
+          <div class="p-val" id="pRecipientContact"></div>
+        </div>
+
+        <div class="p-subject" id="pSubject"></div>
+        <div class="p-title" id="pTitle" style="font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:12px"></div>
+        <div class="p-body" id="pBody"></div>
+
+        <div class="p-close">
+          <div class="p-closing" id="pClosing">Kind regards,</div>
+          <div class="p-signline">Sign by hand</div>
+          <div class="p-name" id="pSignName">—</div>
+        </div>
+
+        <div class="p-foot">
+          <span>Formatted with IncomeProof. No signature, employment or income document is generated.</span>
+          <span>incomeproof.co</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <div class="tips">
+    <h3>Formatting basics for a clean, professional document</h3>
+    <ul>
+      <li>Put your name and contact details at the top, followed by the date — the recipient should know who wrote it and when.</li>
+      <li>Keep the heading short and specific. If the recipient uses reference numbers, put one in the subject line.</li>
+      <li>Write one idea per paragraph and leave a blank line between them. Short paragraphs are easier to read than dense blocks.</li>
+      <li>Close politely, leave a blank line for a handwritten signature, and print your name underneath.</li>
+      <li>Proofread names, dates and reference numbers before downloading — these are the details most often checked by the recipient.</li>
+    </ul>
+  </div>
+
+  <section class="info faq">
+    <h2>Document formatter FAQ</h2>
+    <details open><summary>Is this document formatter really free?</summary>
+      <p>Yes. No sign-up, no paid unlock. No watermark — PDFs carry a small "Generated with IncomeProof" footer line. Format and download as many documents as you need.</p></details>
+    <details><summary>What does a well-formatted formal letter include?</summary>
+      <p>A heading or subject line, the sender's name and contact details, the date, the recipient's name and address, a short body with one idea per paragraph, and a polite sign-off followed by your typed name. This tool lays all of those out for you.</p></details>
+    <details><summary>Does anything get uploaded?</summary>
+      <p>No. The layout and the PDF are both produced in your browser with a local script. Nothing you type is sent to a server or stored by us.</p></details>
+    <details><summary>What if my message is long?</summary>
+      <p>The PDF will continue onto a second A4 page automatically. The on-screen preview shows the full text in one scrollable block.</p></details>
+    <details><summary>Can I save as PDF instead of downloading?</summary>
+      <p>Click Print and choose “Save as PDF” in your browser's print dialog. The print version contains only the document — no navigation, buttons or ad space.</p></details>
+    <details><summary>Does this create signatures or proof of employment?</summary>
+      <p>No. It only lays out text you write and leaves a blank line for a handwritten signature. It does not generate signatures, employer details, salary figures, employment verification letters or income proof.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div style="display:flex;gap:50px;flex-wrap:wrap">
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px">Tools</div>
+        <div class="links"><a href="/document-formatter/">Document formatter</a><a href="/rent-receipt/">Rent receipt</a><a href="/payment-receipt/">Payment receipt</a><a href="/payslip/">Payslip</a><a href="/#tools">All document tools</a></div>
+      </div>
+      <div>
+        <div style="font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px">IncomeProof</div>
+        <div class="links"><a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:hello@incomeproof.co">Contact</a></div>
+        <div class="disclaimer">© 2026 IncomeProof. Templates only — not legal advice. Enter accurate information; do not use these tools to create false documents.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var IDS = ['docType','docDate','title','senderName','senderContact','recipientName','recipientContact','subject','body','closing','signName'];
+  var SAMPLE = {
+    docType:'Formal letter', title:'Request for rent payment confirmation',
+    senderName:'Alex Chen', senderContact:'42 Oak Avenue, Springfield · alex.chen@example.com · 555-0142',
+    recipientName:'Bright Studio Ltd', recipientContact:'9 Market Street, Springfield',
+    subject:'Flat 3B — rent period September 2026',
+    body:'Dear Sir or Madam,\n\nI am writing to request a written confirmation of the rent payments made for the above property during September 2026.\n\nFor your reference, each payment was made by bank transfer on the dates shown in my records. Please let me know if you require any further information to locate these payments.\n\nThank you for your help.',
+    closing:'Kind regards', signName:'Alex Chen'
+  };
+  function isoToday(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function readableDate(v){
+    if(!v) return '—';
+    var p = v.split('-');
+    if(p.length !== 3) return v;
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var mm = parseInt(p[1],10) - 1;
+    if(mm < 0 || mm > 11) return v;
+    return parseInt(p[2],10) + ' ' + months[mm] + ' ' + p[0];
+  }
+  function values(){
+    var o = {};
+    IDS.forEach(function(id){ o[id] = ($(id).value || '').trim(); });
+    return o;
+  }
+  function paint(){
+    var v = values();
+    $('pType').textContent = v.docType || 'Document';
+    $('pSender').textContent = v.senderName || '—';
+    $('pSenderContact').textContent = v.senderContact || '';
+    $('pDate').textContent = readableDate(v.docDate);
+    $('pRecipient').textContent = v.recipientName || '—';
+    $('pRecipientContact').textContent = v.recipientContact || '';
+    $('pSubject').textContent = v.subject ? ('Subject: ' + v.subject) : '';
+    $('pTitle').textContent = v.title || '';
+    $('pBody').textContent = v.body || '';
+    $('pClosing').textContent = (v.closing || 'Kind regards') + ',';
+    $('pSignName').textContent = v.signName || '—';
+  }
+  function clearAll(){
+    IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
+    ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
+    $('confirmReal').checked = false;
+    paint();
+  }
+  function setSample(){
+    Object.keys(SAMPLE).forEach(function(k){ $(k).value = SAMPLE[k]; });
+    $('docDate').value = isoToday();
+    $('confirmReal').checked = false;
+    paint();
+  }
+  function validate(){
+    var v = values();
+    if(!$('confirmReal').checked){
+      $('msg').textContent = 'Please confirm the content is true and lawful, and that no signature is being generated.';
+      $('confirmReal').focus();
+      return false;
+    }
+    var need = ['title','senderName','recipientName','body','docDate'];
+    for(var i=0;i<need.length;i++){
+      if(!v[need[i]]){ $('msg').textContent = 'Please complete: ' + need[i].replace(/([A-Z])/g,' $1').toLowerCase() + '.'; $(need[i]).focus(); return false; }
+    }
+    $('msg').textContent = '';
+    return true;
+  }
+  function wrap(doc, text, width, size){
+    doc.setFontSize(size);
+    return doc.splitTextToSize(text || '', width);
+  }
+  function buildPDF(){
+    var v = values();
+    if(!window.jspdf || !window.jspdf.jsPDF){
+      $('msg').textContent = 'PDF library unavailable — use the Print button and choose Save as PDF.';
+      return null;
+    }
+    var doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+    var W = 210, M = 20, CW = W - 2*M;
+    var INK = [22,32,46], GREY = [122,134,153], BODY = [32,42,58];
+    var y;
+
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('INCOMEPROOF  /  DOCUMENT FORMATTER', M, 18);
+    var rt = (v.docType || 'Document').toUpperCase();
+    doc.text(rt, W - M, 18, {align:'right'});
+    doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, 21, W-M, 21);
+
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(14);
+    doc.text(doc.splitTextToSize(v.title || '—', CW)[0], M, 34);
+
+    y = 44;
+    doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+    doc.text(v.senderName || '—', M, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, BODY);
+    var sc = wrap(doc, v.senderContact, CW, 9);
+    if(sc.length) doc.text(sc.slice(0,3), M, y+5);
+
+    doc.setTextColor.apply(doc, GREY); doc.setFontSize(8.5);
+    doc.text('Date: ' + readableDate(v.docDate), M, y + 5 + Math.min(sc.length,3)*4 + 6);
+
+    y = y + 5 + Math.min(sc.length,3)*4 + 16;
+    doc.setTextColor.apply(doc, GREY);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8);
+    doc.text('TO', M, y);
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','bold'); doc.setFontSize(11);
+    doc.text(doc.splitTextToSize(v.recipientName || '—', CW)[0], M, y+6);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, BODY);
+    var rc = wrap(doc, v.recipientContact, CW, 9);
+    if(rc.length) doc.text(rc.slice(0,2), M, y+11);
+
+    y = y + 11 + Math.min(rc.length,2)*4 + 10;
+    if(v.subject){
+      doc.setTextColor.apply(doc, INK);
+      doc.setFont('helvetica','bold'); doc.setFontSize(10);
+      var sb = wrap(doc, 'Subject: ' + v.subject, CW, 10);
+      doc.text(sb.slice(0,2), M, y);
+      y += sb.slice(0,2).length * 5 + 6;
+    }
+
+    doc.setTextColor.apply(doc, BODY);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    var paras = (v.body || '').split(/\n\s*\n/);
+    for(var i=0;i<paras.length;i++){
+      var ls = wrap(doc, paras[i], CW, 10.5);
+      for(var j=0;j<ls.length;j++){
+        if(y > 252){ doc.addPage(); y = 22; }
+        doc.text(ls[j], M, y);
+        y += 5.6;
+      }
+      y += 3;
+    }
+
+    y += 8;
+    if(y > 246){ doc.addPage(); y = 22; }
+    doc.setTextColor.apply(doc, INK);
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    doc.text((v.closing || 'Kind regards') + ',', M, y);
+    y += 22;
+    doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
+    doc.line(M, y, M+70, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, GREY);
+    doc.text('Sign by hand', M, y+5);
+    doc.setTextColor.apply(doc, INK); doc.setFontSize(10.5);
+    doc.text(v.signName || '—', M, y+13);
+
+    var pages = doc.getNumberOfPages();
+    for(var pnum=1; pnum<=pages; pnum++){
+      doc.setPage(pnum);
+      doc.setDrawColor(228,232,238); doc.setLineWidth(0.3);
+      doc.line(M, 278, W-M, 278);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
+      doc.text(doc.splitTextToSize('Formatted with IncomeProof. No signature, employment or income document is generated.', CW)[0], M, 283);
+      doc.text('incomeproof.co', W-M, 283, {align:'right'});
+      doc.text('Page ' + pnum + ' of ' + pages, W/2, 283, {align:'center'});
+    }
+    return doc;
+  }
+  function safeName(s){ return (s || 'document').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'document'; }
+
+  IDS.forEach(function(id){ $(id).addEventListener('input', paint); $(id).addEventListener('change', paint); });
+  $('resetBtn').addEventListener('click', function(){ setSample(); $('msg').textContent = ''; });
+  $('clearBtn').addEventListener('click', function(){ clearAll(); $('msg').textContent = ''; });
+  $('dlBtn').addEventListener('click', function(){
+    if(!validate()) return;
+    var doc = buildPDF();
+    if(!doc) return;
+    try{
+      doc.save('document-' + safeName(values().title) + '.pdf');
+      if(window.ipTrack)window.ipTrack({event:'download_click'});
+      $('msg').style.color = '#0e9f6e';
+      $('msg').textContent = 'PDF downloaded.';
+      setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
+    }catch(e){
+      $('msg').style.color = '#b42318';
+      $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
+    }
+  });
+  $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
+
+  clearAll();
+})();
+</script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script>
+<!-- IncomeProof event hooks (data-event dispatcher).
+     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
+     window.incomeproofTrack when defined. It makes NO network request: nothing is
+     recorded anywhere until an analytics tool is connected to dataLayer or
+     window.incomeproofTrack. -->
+<script>
+(function(){
+  var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};
+  function currentTool(){
+    var p=location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'');
+    if(p.charAt(p.length-1)!=='/'&&p.indexOf('/')!==-1&&TOOLS[p+'/'])p=p+'/';
+    if(TOOLS[p])return TOOLS[p];
+    if(/^\/(what-is-proof-of-employment-letter|how-to-write-employment-verification-letter|salary-verification-letter|employment-verification-letter)/.test(p))return 'guide';
+    return 'other';
+  }
+  function emit(detail){
+    detail.page=location.pathname;
+    detail.tool=detail.tool||currentTool();
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
+    if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
+  }
+  window.ipTrack=emit;
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
+    if(!el)return;
+    emit({event:el.getAttribute('data-event'),tool:el.getAttribute('data-tool')||'',label:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80),target:el.getAttribute('href')||''});
+  },true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Rent Receipt, Payment Receipt &amp; Payslip Generators | IncomeProof</title>
+<meta name="description" content="Free browser-based document generators: rent receipts, payment receipts and payslips. Fill in your own details, preview instantly, download a clean PDF. No sign-up.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://incomeproof.co/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='42' font-size='26' font-weight='700' fill='%23ffffff' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,Roboto,sans-serif'%3EIP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IncomeProof">
+<meta property="og:title" content="Free Rent Receipt, Payment Receipt &amp; Payslip Generators">
+<meta property="og:description" content="Free browser-based tools to create rent receipts, payment receipts and payslips. No sign-up, no watermark overlay.">
+<meta property="og:url" content="https://incomeproof.co/">
+<meta property="og:image" content="https://incomeproof.co/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Rent Receipt, Payment Receipt &amp; Payslip Generators">
+<meta name="twitter:description" content="Create clean PDF receipts and payslips in your browser. Free, private, no sign-up.">
+<meta name="twitter:image" content="https://incomeproof.co/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"IncomeProof Document Tools","url":"https://incomeproof.co/","applicationCategory":"BusinessApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","description":"Free browser-based generators for rent receipts, payment receipts and payslips. All processing happens locally in your browser.","offers":[{"@type":"Offer","price":"0","priceCurrency":"USD"}],"publisher":{"@type":"Organization","name":"IncomeProof","url":"https://incomeproof.co/"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Are these document generators really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every tool on this site is free to use, with no sign-up, no watermark, and no paid unlock. You can preview, print and download as many documents as you need."}},
+{"@type":"Question","name":"Is my information sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All documents are generated locally in your browser. Nothing you type is uploaded or stored on our servers."}},
+{"@type":"Question","name":"What documents can I create here?","acceptedAnswer":{"@type":"Answer","text":"You can create rent receipts, general payment receipts and payslips. Each tool is purpose-built for recording genuine transactions."}},
+{"@type":"Question","name":"Can I use these for business and personal records?","acceptedAnswer":{"@type":"Answer","text":"Yes. The documents are suitable for bookkeeping, reimbursement claims, tax records and general record-keeping. You are responsible for entering accurate information."}},
+{"@type":"Question","name":"What paper size are the documents?","acceptedAnswer":{"@type":"Answer","text":"A4. A4 prints cleanly on US Letter paper on any printer set to fit to page, so you can use either size."}},
+{"@type":"Question","name":"Can these tools create employment or income proof letters?","acceptedAnswer":{"@type":"Answer","text":"No. This site provides templates for recording real transactions you enter yourself. It does not create employment verification letters, income proof letters, or any document that impersonates an employer or an organization."}}
+]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"IncomeProof","url":"https://incomeproof.co/","description":"Free document generators for rent receipts, payment receipts and payslips."}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#1a2332; --muted:#5b6472; --line:#e4e8ee; --bg:#f6f8fa;
+    --brand:#1d4ed8; --brand-dark:#173db0; --green:#0e9f6e; --card:#ffffff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--brand)}
+  .nav a.cta{background:var(--brand);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+  .nav a.cta:hover{background:var(--brand-dark)}
+  .nav-links{display:flex;gap:24px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+  .nav-links a:hover{color:var(--brand)}
+  @media(max-width:680px){.nav-links{display:none}}
+  .hero{padding:56px 0 24px;text-align:center}
+  .hero h1{font-size:38px;line-height:1.2;font-weight:800;letter-spacing:-0.5px}
+  .hero h1 em{color:var(--brand);font-style:normal}
+  .hero p.sub{color:var(--muted);font-size:18px;max-width:660px;margin:14px auto 0}
+  .badges{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .badge{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  section.info{padding:38px 0}
+  section.info h2{font-size:26px;margin-bottom:8px}
+  section.info p.lead{color:var(--muted);margin-bottom:22px;max-width:760px}
+  .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:26px 0}
+  @media(max-width:760px){.tools{grid-template-columns:1fr}}
+  .tool-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:8px}
+  .tool-card .ic{font-size:30px;line-height:1}
+  .tool-card h3{font-size:19px}
+  .tool-card p{font-size:14px;color:var(--muted);flex:1}
+  .tool-card a{display:inline-block;align-self:flex-start;margin-top:6px;background:var(--brand);color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+  .tool-card a:hover{background:var(--brand-dark)}
+  .tool-card a.soon{background:#eef1f6;color:var(--muted);cursor:default}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+  .step .n{width:28px;height:28px;border-radius:99px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-bottom:10px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:10px}
+  .faq summary{font-weight:700;cursor:pointer;font-size:15px}
+  .faq p{margin-top:10px;color:#3c4656;font-size:14.5px}
+  .notice{background:#fff8ec;border:1px solid #f0d9a8;border-radius:12px;padding:18px 20px;margin:22px 0;font-size:14px;color:#6b5426}
+  .notice b{color:#5a4318}
+  .adslot{min-height:90px;margin:26px 0;border:1px dashed #cfd6e0;border-radius:10px;background:#fbfcfe;display:flex;align-items:center;justify-content:center;color:#aab2c0;font-size:12.5px}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px;background:#fff}
+  footer .links a{color:var(--muted);margin-right:18px;text-decoration:none}
+  footer .links a:hover{color:var(--brand)}
+  .foot-cols{display:flex;gap:50px;flex-wrap:wrap}
+  .foot-h{font-weight:700;color:var(--ink);font-size:13px;margin-bottom:10px}
+  footer .links.guides{display:flex;flex-direction:column;gap:8px;max-width:460px}
+  footer .links.guides a{margin:0}
+  .disclaimer{margin-top:10px;font-size:12px;color:#8891a0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/">Income<span>Proof</span></a>
+    <nav class="nav-links no-print"><a href="#tools">Document tools</a><a href="#guides">Guides</a></nav>
+    <a class="cta no-print" href="#tools">Free Tools</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Free document generators,<br><em>made simple</em></h1>
+    <p class="sub">Create clean, professional PDFs for everyday paperwork — rent receipts, payment receipts and payslips. Everything runs in your browser, free and private.</p>
+    <div class="badges">
+      <span class="badge">✓ 100% free — no watermark, footer credit only</span>
+      <span class="badge">✓ No sign-up required</span>
+      <span class="badge">✓ A4 (prints cleanly on US Letter)</span>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>About this site.</b> IncomeProof provides templates for recording real transactions you enter yourself. We do <b>not</b> create employment verification letters, income proof letters, or any document that impersonates an employer or an organization. Those documents must be issued and signed by the actual employer.
+  </div>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <section class="info" id="tools">
+    <h2>Document tools</h2>
+    <p class="lead">Pick a document, fill in your details, and download a clean PDF. Nothing is uploaded — all processing happens locally in your browser.</p>
+    <div class="tools">
+      <div class="tool-card">
+        <div class="ic">🏠</div>
+        <h3>Rent Receipt</h3>
+        <p>A clear record of rent paid — useful for reimbursement claims, HRA filings and tenant records. Fill in the details and download a PDF.</p>
+        <a href="/rent-receipt/" data-event="cta_click" data-tool="rent-receipt">Open free generator →</a>
+      </div>
+      <div class="tool-card">
+        <div class="ic">💼</div>
+        <h3>Payslip / Salary Statement</h3>
+        <p>Itemize earnings and deductions for a pay period. Totals and net pay calculate automatically — download a PDF.</p>
+        <a href="/payslip/" data-event="cta_click" data-tool="payslip">Open free generator →</a>
+      </div>
+      <div class="tool-card">
+        <div class="ic">🧾</div>
+        <h3>Payment Receipt</h3>
+        <p>Acknowledge a payment received, with amount in words, date and payment method. Download a ready-to-use PDF.</p>
+        <a href="/payment-receipt/" data-event="cta_click" data-tool="payment-receipt">Open free generator →</a>
+      </div>
+      <div class="tool-card">
+        <div class="ic">📄</div>
+        <h3>Document Formatting Guide</h3>
+        <p>Format a clear, professional document: headings, dates, contact details and sign-off — then download a PDF.</p>
+        <a href="/document-formatter/" data-event="cta_click" data-tool="document-formatter">Format a document →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- route1-patch: ad slot hidden until an ad network is configured
+  <div class="adslot" aria-label="Advertisement">Ad space</div>
+  -->
+
+
+  <section class="info" id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b>Pick a document</b><p style="color:#5b6472;font-size:14px;margin-top:4px">Choose the template that fits the record you need to create.</p></div>
+      <div class="step"><div class="n">2</div><b>Fill in your details</b><p style="color:#5b6472;font-size:14px;margin-top:4px">Enter accurate information. Everything stays in your browser — nothing is sent to a server.</p></div>
+      <div class="step"><div class="n">3</div><b>Preview &amp; download</b><p style="color:#5b6472;font-size:14px;margin-top:4px">See a live preview, then print or download a clean PDF for free.</p></div>
+    </div>
+  </section>
+
+  <section class="info faq">
+    <h2>Frequently asked questions</h2>
+    <details open><summary>Are these document generators really free?</summary>
+      <p>Yes. Every tool here is free — no sign-up, no paid unlock. No watermark — PDFs carry a small "Generated with IncomeProof" footer line. Preview, print and download as many documents as you need.</p></details>
+    <details><summary>Is my information sent to a server?</summary>
+      <p>No. Documents are generated locally in your browser. Nothing you type is uploaded or stored on our servers.</p></details>
+    <details><summary>What documents can I create here?</summary>
+      <p>Rent receipts, payment receipts, payslips and formatting guidance for general records — each built for recording genuine transactions.</p></details>
+    <details><summary>What paper size are the documents?</summary>
+      <p>A4. A4 prints cleanly on US Letter paper on any printer set to "fit to page", so you can use either size.</p></details>
+    <details><summary>Can these tools create employment or income proof letters?</summary>
+      <p>No. This site does not create employment verification letters, income proof letters, or documents that impersonate an employer. Those must be issued and signed by the actual employer. See the notice above.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <div class="foot-h">Guides</div>
+        <div class="links guides" id="guides">
+          <a href="/what-is-proof-of-employment-letter">Document Basics: What to Include</a>
+          <a href="/how-to-write-employment-verification-letter">How to Write a Clear Letter</a>
+          <a href="/salary-verification-letter">Salary &amp; Payslip Statements</a>
+          <a href="/employment-verification-letter-for-apartment">Records for Apartment Rental</a>
+          <a href="/employment-verification-letter-for-loan">Records for Loans &amp; Mortgages</a>
+          <a href="/employment-verification-letter-for-visa">Records for Visa Applications</a>
+          <a href="/employment-verification-letter-template">Document Templates &amp; Samples</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-h">IncomeProof</div>
+        <div class="links">
+          <a href="/">Home</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:hello@incomeproof.co">Contact</a>
+        </div>
+        <div class="disclaimer">© 2026 IncomeProof. Templates only — not legal advice. Enter accurate information; do not use these tools to create false documents.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script><!-- IncomeProof event hooks (data-event dispatcher).
+     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
+     window.incomeproofTrack when defined. It makes NO network request: nothing is
+     recorded anywhere until an analytics tool is connected to dataLayer or
+     window.incomeproofTrack. -->
+<script>
+(function(){
+  var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};
+  function currentTool(){
+    var p=location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'');
+    if(p.charAt(p.length-1)!=='/'&&p.indexOf('/')!==-1&&TOOLS[p+'/'])p=p+'/';
+    if(TOOLS[p])return TOOLS[p];
+    if(/^\/(what-is-proof-of-employment-letter|how-to-write-employment-verification-letter|salary-verification-letter|employment-verification-letter)/.test(p))return 'guide';
+    return 'other';
+  }
+  function emit(detail){
+    detail.page=location.pathname;
+    detail.tool=detail.tool||currentTool();
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
+    if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
+  }
+  window.ipTrack=emit;
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
+    if(!el)return;
+    emit({event:el.getAttribute('data-event'),tool:el.getAttribute('data-tool')||'',label:(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,80),target:el.getAttribute('href')||''});
+  },true);
+})();
+</script>
+</body>
+</html>

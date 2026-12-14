@@ -1,0 +1,8 @@
+# IncomeProof redirect rules (Cloudflare Pages)
+# Only /upgrade existed as a marketing URL that has no page behind it.
+# /pricing, /invoice and /invoice-generator are intentionally NOT redirected:
+# they must return a real 404 (see 404.html). Cloudflare Pages cannot express a
+# 404 inside _redirects, so the SPA fallback must be disabled in the project
+# settings for those to resolve as 404 instead of 200 + index.html.
+
+/upgrade  /  301

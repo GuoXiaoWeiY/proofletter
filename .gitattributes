@@ -1,0 +1,2 @@
+# 仓库按原样保存字节，不做换行转换（本地文件为 CRLF，与 Cloudflare Pages 上的部署产物一致）
+* -text
