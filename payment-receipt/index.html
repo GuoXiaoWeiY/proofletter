@@ -523,8 +523,8 @@
     var doc = buildPDF();
     if(!doc) return;
     try{
-      doc.save('payment-receipt-' + safeName(values().receiptNo) + '.pdf');
       if(window.ipTrack)window.ipTrack({event:'download_click',tool:'payment-receipt'});
+      doc.save('payment-receipt-' + safeName(values().receiptNo) + '.pdf');
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'PDF downloaded.';
       setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);

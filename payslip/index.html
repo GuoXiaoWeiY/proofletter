@@ -624,8 +624,8 @@
     var doc = buildPDF();
     if(!doc) return;
     try{
-      doc.save('payslip-' + safeName(values().employee) + '.pdf');
       if(window.ipTrack)window.ipTrack({event:'download_click',tool:'payslip'});
+      doc.save('payslip-' + safeName(values().employee) + '.pdf');
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'PDF downloaded.';
       setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
