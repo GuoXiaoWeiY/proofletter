@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKLQTPQ3ZK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKLQTPQ3ZK');
+</script>
 <title>Free Document Formatter — Lay Out a Formal Letter &amp; Download PDF | IncomeProof</title>
 <meta name="description" content="Format a clear, professional letter or document in your browser. Add headings, dates, contact details and a sign-off, preview instantly and download a PDF. Free, private, no sign-up.">
 <meta name="robots" content="index, follow">
@@ -484,7 +491,7 @@
     if(!doc) return;
     try{
       doc.save('document-' + safeName(values().title) + '.pdf');
-      if(window.ipTrack)window.ipTrack({event:'download_click'});
+      if(window.ipTrack)window.ipTrack({event:'download_click',tool:'document-formatter'});
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'PDF downloaded.';
       setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);

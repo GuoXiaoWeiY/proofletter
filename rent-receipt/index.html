@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CKLQTPQ3ZK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-CKLQTPQ3ZK');
+</script>
 <title>Free Rent Receipt Generator — Make a Rent Receipt PDF | IncomeProof</title>
 <meta name="description" content="Create a free rent receipt PDF in your browser. Enter landlord, tenant, property and payment details, preview instantly and download a clean PDF. No sign-up, no watermark overlay, nothing uploaded.">
 <meta name="robots" content="index, follow">
@@ -545,7 +552,7 @@
     if(!doc) return;
     try{
       doc.save('rent-receipt-' + safeName(values().receiptNo) + '.pdf');
-      if(window.ipTrack)window.ipTrack({event:'download_click'});
+      if(window.ipTrack)window.ipTrack({event:'download_click',tool:'rent-receipt'});
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'PDF downloaded.';
       setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
