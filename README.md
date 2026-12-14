@@ -49,10 +49,11 @@ Plain static HTML/CSS/JS. No framework, no bundler, no npm, no build step — th
 this repo are exactly what gets served.
 
 - jsPDF is bundled at `assets/jspdf.umd.min.js` and does the PDF work locally.
-- Analytics is a Cloudflare Web Analytics beacon (one line per page, no cookies, no
-  cross-site tracking). There is no GA4, GTM or other tag manager on the site.
+- Analytics includes Cloudflare Web Analytics and Google Analytics 4 (measurement ID
+  `G-CKLQTPQ3ZK`). The four document tools emit `download_click` events after a PDF is
+  generated, with a `tool_name` parameter identifying the tool.
 - Deployed on **Cloudflare Pages**, project `incomeproof`, via direct upload.
-  There is no CI: merging to `main` does not deploy anything.
+  Deploys are currently manual. Pushing to `main` does not deploy anything.
 
 ## Repo layout
 
@@ -89,7 +90,8 @@ wrangler pages deploy . --project-name incomeproof --branch main
 ```
 
 Or upload the directory in the Cloudflare Pages dashboard and hit "Save and deploy".
-Deploys are manual by design — there is no preview branch and no CI pipeline.
+The Cloudflare dashboard direct-upload flow is also available. Verify the production
+deployment before treating a pushed change as live.
 
 ## Line endings
 
