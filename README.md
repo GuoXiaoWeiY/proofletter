@@ -29,11 +29,12 @@ Every tool lives at the root of the site and is reachable from the home page.
 
 ## Guides
 
-Seven informational pages, no generator attached to them:
+Eight informational pages, no generator attached to them:
 
 - what-is-proof-of-employment-letter
 - how-to-write-employment-verification-letter
 - salary-verification-letter
+- self-employed-employment-verification-letter
 - employment-verification-letter-{for-apartment, for-loan, for-visa, template}
 
 ## What this site does not do
@@ -63,11 +64,11 @@ rent-receipt/index.html        tool
 payment-receipt/index.html     tool
 payslip/index.html             tool
 document-formatter/index.html  tool
-*.html                         seven guide pages
+*.html                         eight guide pages plus site/legal pages
 privacy.html, terms.html       legal pages
 404.html                       not-found page (also disables SPA fallback)
 _redirects                     Cloudflare Pages redirect rules
-robots.txt, sitemap.xml        crawl config (14 URLs)
+robots.txt, sitemap.xml        crawl config (15 URLs)
 favicon.png
 assets/jspdf.umd.min.js        bundled dependency
 ```
