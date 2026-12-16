@@ -7,10 +7,13 @@ const vm = require('node:vm');
 test('homepage proof-of-income search snippet matches its destinations', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(page.includes('<title>Proof of Income Letter from Employer: Guide &amp; Sample | IncomeProof</title>'));
+  assert.ok(page.includes('<meta name="description" content="Learn what an employer proof of income letter includes, review a sample, and request one from HR. Includes self-employed guidance and free receipt tools.">'));
+  assert.ok(page.includes('"@type":"WebSite","name":"IncomeProof"'));
+  assert.ok(page.includes('what employers can verify for proof-of-income letters and how to request one'));
   assert.ok(page.includes('<h1>Proof of Income Letter from an Employer<br><em>Guides &amp; Free Document Tools</em></h1>'));
   assert.ok(page.includes('<h3>Document Formatter</h3>'));
-  assert.ok(page.includes('Need a proof of income letter from your employer?'));
-  assert.ok(page.includes('review a copyable letter sample'));
+  assert.ok(page.includes('<meta property="og:description" content="Learn what an employer proof of income letter includes'));
+  assert.ok(page.includes('<meta name="twitter:description" content="Learn what an employer proof of income letter includes'));
   assert.ok(page.includes('href="/employment-verification-letter-template"'));
   assert.ok(page.includes('href="/self-employed-employment-verification-letter"'));
   assert.ok(page.includes('must be issued and signed by the actual employer'));
