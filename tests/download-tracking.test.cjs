@@ -81,3 +81,20 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
     }
   });
 }
+
+test('document formatter preserves only approved HR guide sources', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
+  const source = page.match(/function setHrRequest\(\)\{[\s\S]*?\n  \}/)[0];
+  const allowed = ['employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter'];
+  for (const requested of [...allowed, 'unknown-page', '']) {
+    const elements = Object.create(null);
+    const window = {};
+    vm.runInNewContext('(' + source + ')()', {
+      params: { get: () => requested }, window,
+      $: id => elements[id] || (elements[id] = { value: '', checked: false }),
+      isoToday: () => '2026-12-16', paint() {},
+    });
+    assert.equal(window.incomeproofSourcePage, allowed.includes(requested) ? requested : allowed[0]);
+    assert.equal(elements.title.value, 'Request for employment verification letter');
+  }
+});
