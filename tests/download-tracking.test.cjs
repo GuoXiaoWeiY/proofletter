@@ -27,6 +27,18 @@ test('salary guide referrals send guide_click events consistently', () => {
   }
 });
 
+test('homepage links to the landlord proof-of-income guide with a descriptive tracked link', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(page, /<h3>Employment letter for a landlord<\/h3>/i);
+  assert.match(page, /href="\/employment-verification-letter-for-apartment" data-event="guide_click" data-tool="employment-verification-letter-for-apartment">Read the apartment proof-of-income guide/i);
+});
+
+test('apartment guide cross-links related loan and visa employment guides', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-for-apartment.html'), 'utf8');
+  assert.match(page, /employment letter guide for a loan<\/a>/i);
+  assert.match(page, /employer letter guide for a visa<\/a>/i);
+});
+
 test('high-intent guide tool CTAs preserve their source page into the tool URL', () => {
   const cases = [
     ['employment-verification-letter-template.html', 'document-formatter', true],
@@ -116,7 +128,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
 test('document formatter preserves only approved HR guide sources', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const source = page.match(/function setHrRequest\(\)\{[\s\S]*?\n  \}/)[0];
-  const allowed = ['employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter'];
+  const allowed = ['employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter', 'self-employed-employment-verification-letter'];
   for (const requested of [...allowed, 'unknown-page', '']) {
     const elements = Object.create(null);
     const window = {};
@@ -134,7 +146,9 @@ test('tool opens record the tool name and only an approved same-site guide sourc
   const cases = [
     ['rent-receipt', 'employment-verification-letter-for-apartment', 'https://incomeproof.co/employment-verification-letter-for-apartment?private=value#request-email'],
     ['payment-receipt', '', ''],
+    ['payslip', 'employment-verification-letter-for-loan', 'https://incomeproof.co/employment-verification-letter-for-loan'],
     ['payslip', '', 'https://example.com/employment-verification-letter-for-apartment'],
+    ['document-formatter', 'self-employed-employment-verification-letter', 'https://incomeproof.co/self-employed-employment-verification-letter'],
     ['document-formatter', 'salary-verification-letter', ''],
   ];
 

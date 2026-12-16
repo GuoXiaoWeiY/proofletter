@@ -389,7 +389,7 @@
   }
   function setHrRequest(){
     var source = params.get('source') || '';
-    var allowedSources = ['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','salary-verification-letter'];
+    var allowedSources = ['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','salary-verification-letter','self-employed-employment-verification-letter'];
     window.incomeproofSourcePage = allowedSources.indexOf(source) !== -1 ? source : '';
     usingExample = false;
     $('docType').value = 'Formal letter';
