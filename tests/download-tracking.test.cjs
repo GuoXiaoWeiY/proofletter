@@ -33,6 +33,11 @@ test('homepage links to the landlord proof-of-income guide with a descriptive tr
   assert.match(page, /href="\/employment-verification-letter-for-apartment" data-event="guide_click" data-tool="employment-verification-letter-for-apartment">Read the apartment proof-of-income guide/i);
 });
 
+test('homepage footer gives the HR writing guide a descriptive tracked link', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(page.includes('href="/how-to-write-employment-verification-letter" data-event="guide_click" data-tool="how-to-write-employment-verification-letter">How to Write an Employment Verification Letter</a>'));
+});
+
 test('apartment guide cross-links related loan and visa employment guides', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-for-apartment.html'), 'utf8');
   assert.match(page, /employment letter guide for a loan<\/a>/i);
