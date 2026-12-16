@@ -81,7 +81,9 @@
   .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
   .fld textarea{resize:vertical;min-height:58px}
   .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld.two>div{min-width:0}
+  .fld.two>div>label{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  @media(max-width:480px){.fld.two{grid-template-columns:minmax(0,1fr)}}
   .divider{border:0;border-top:1px solid var(--line);margin:20px 0}
   .confirm{display:flex;gap:9px;align-items:flex-start;background:#f6fbf8;border:1px solid #cfe8dc;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#315c49;margin:4px 0 14px}
   .confirm input{margin-top:3px;flex:none;width:15px;height:15px;accent-color:var(--green)}
@@ -169,24 +171,24 @@
       <h2>Receipt details</h2>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
-      <label class="fld two">
-        <div><span>Receipt no.</span><input id="receiptNo" placeholder="RR-2026-001" maxlength="40"></div>
-        <div><span>Date paid</span><input id="paidDate" type="date"></div>
-      </label>
+      <div class="fld two">
+        <div><label for="receiptNo">Receipt no.</label><input id="receiptNo" placeholder="RR-2026-001" maxlength="40"></div>
+        <div><label for="paidDate">Date paid</label><input id="paidDate" type="date"></div>
+      </div>
 
       <label class="fld"><span>Landlord / payee name</span><input id="landlord" placeholder="Jane Morgan" maxlength="80"></label>
       <label class="fld"><span>Landlord address</span><input id="landlordAddr" placeholder="18 Maple Road, Springfield" maxlength="140"></label>
       <label class="fld"><span>Tenant / payer name</span><input id="tenant" placeholder="Alex Chen" maxlength="80"></label>
       <label class="fld"><span>Rental property address</span><input id="property" placeholder="42 Oak Avenue, Apt 3, Springfield" maxlength="160"></label>
 
-      <label class="fld two">
-        <div><span>Rent period from</span><input id="periodFrom" type="date"></div>
-        <div><span>Rent period to</span><input id="periodTo" type="date"></div>
-      </label>
+      <div class="fld two">
+        <div><label for="periodFrom">Rent period from</label><input id="periodFrom" type="date"></div>
+        <div><label for="periodTo">Rent period to</label><input id="periodTo" type="date"></div>
+      </div>
 
-      <label class="fld two">
-        <div><span>Amount paid</span><input id="amount" type="number" min="0" step="0.01" placeholder="1500"></div>
-        <div><span>Currency</span>
+      <div class="fld two">
+        <div><label for="amount">Amount paid</label><input id="amount" type="number" min="0" step="0.01" placeholder="1500"></div>
+        <div><label for="currency">Currency</label>
           <select id="currency">
             <option value="USD">USD — $</option>
             <option value="EUR">EUR — €</option>
@@ -197,7 +199,7 @@
             <option value="SGD">SGD — S$</option>
           </select>
         </div>
-      </label>
+      </div>
 
       <label class="fld"><span>Payment method</span>
         <select id="method">
