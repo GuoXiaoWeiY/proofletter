@@ -4,6 +4,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+for (const tool of ['rent-receipt', 'payslip']) {
+  test(tool + ' validates period order', () => {
+    const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    const source = page.match(/function validate\(\)\{[\s\S]*?\r?\n  \}/)[0];
+    for (const [from, to, expected] of [['2026-12-02', '2026-12-01', false], ['2026-12-01', '2026-12-01', true], ['', '', tool === 'rent-receipt']]) {
+      const focus = [];
+      const fields = { employer: 'Example', employee: 'Example', landlord: 'Example', tenant: 'Example', property: 'Example', paidDate: '2026-12-03', payDate: '2026-12-03', amount: '100', periodFrom: from, periodTo: to };
+      const result = vm.runInNewContext('(' + source + ')()', {
+        values: () => fields, totals: () => ({ net: 100 }), earnings: [{ amount: '100' }],
+        $: id => ({ checked: true, focus: () => focus.push(id) }),
+      });
+      assert.equal(result, expected);
+      if (from > to) assert.deepEqual(focus, ['periodTo']);
+    }
+  });
+}
+
 for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-formatter']) {
   test(tool, () => {
     const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');

@@ -469,6 +469,11 @@
     for(var i=0;i<need.length;i++){
       if(!v[need[i]]){ $('msg').textContent = 'Please complete: ' + need[i].replace(/([A-Z])/g,' $1').toLowerCase() + '.'; $(need[i]).focus(); return false; }
     }
+    if(v.periodFrom && v.periodTo && v.periodFrom > v.periodTo){
+      $('msg').textContent = 'Rent period end date must be on or after the start date.';
+      $('periodTo').focus();
+      return false;
+    }
     if(parseFloat(v.amount) <= 0){ $('msg').textContent = 'Amount must be greater than zero.'; $('amount').focus(); return false; }
     $('msg').textContent = '';
     return true;
