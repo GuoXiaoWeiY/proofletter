@@ -387,6 +387,23 @@
     $('confirmReal').checked = false;
     paint();
   }
+  function setHrRequest(){
+    window.incomeproofSourcePage = 'employment-verification-letter-template';
+    usingExample = false;
+    $('docType').value = 'Formal letter';
+    $('title').value = 'Request for employment verification letter';
+    $('senderName').value = '';
+    $('senderContact').value = '';
+    $('recipientName').value = 'Human Resources';
+    $('recipientContact').value = '';
+    $('subject').value = 'Employment verification letter';
+    $('body').value = 'Dear Human Resources,\n\nI am writing to request an employment verification letter for [purpose]. Please let me know what information or documentation you need from me.\n\nThank you for your help.';
+    $('closing').value = 'Kind regards';
+    $('signName').value = '';
+    $('docDate').value = isoToday();
+    $('confirmReal').checked = false;
+    paint();
+  }
   function validate(){
     var v = values();
     if(!$('confirmReal').checked){
@@ -514,11 +531,12 @@
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
     }
-    try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'document-formatter'}); }catch(e){}
+    try{ if(window.ipTrack){ var eventData={event:usingExample ? 'example_download' : 'download_click',tool:'document-formatter'}; if(window.incomeproofSourcePage)eventData.source_page=window.incomeproofSourcePage; window.ipTrack(eventData); } }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
-
   clearAll();
+  var params = new URLSearchParams(window.location.search);
+  if(params.get('template') === 'hr-request') setHrRequest();
 })();
 </script>
 <!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script>
@@ -538,8 +556,8 @@
     detail.page=location.pathname;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
-    if(typeof window.gtag==='function')window.gtag('event',detail.event,{page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
+    window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});
+    if(typeof window.gtag==='function')window.gtag('event',detail.event,{page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});
     try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
     if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
   }
