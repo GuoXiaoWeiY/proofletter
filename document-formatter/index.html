@@ -507,7 +507,7 @@
       if(!doc) return;
       doc.save('document-' + safeName(values().title) + '.pdf');
       $('msg').style.color = '#0e9f6e';
-      $('msg').textContent = 'PDF downloaded.';
+      $('msg').textContent = 'Your PDF download has started.';
       setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
     }catch(e){
       $('msg').style.color = '#b42318';

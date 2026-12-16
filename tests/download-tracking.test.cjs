@@ -55,7 +55,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
         'save', { event: mode === 'example' ? 'example_download' : 'download_click', tool },
       ], mode);
       if (mode === 'failed' || mode === 'build-error') assert.match(msg.textContent, /Download failed.*Print/);
-      if (mode === 'tracking-error') assert.equal(msg.textContent, 'PDF downloaded.');
+      if (mode === 'tracking-error') assert.equal(msg.textContent, 'Your PDF download has started.');
     }
   });
 }
