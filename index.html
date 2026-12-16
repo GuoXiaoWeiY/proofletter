@@ -68,6 +68,7 @@
   .badges{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
   .badge{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:13px;color:var(--muted)}
   section.info{padding:38px 0}
+  #income-guides{scroll-margin-top:64px}
   section.info h2{font-size:26px;margin-bottom:8px}
   section.info p.lead{color:var(--muted);margin-bottom:22px;max-width:760px}
   .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:26px 0}
@@ -103,7 +104,7 @@
 <header>
   <div class="wrap nav">
     <a class="logo" href="/">Income<span>Proof</span></a>
-    <nav class="nav-links no-print"><a href="#tools" data-event="cta_click" data-tool="tool-directory">Document tools</a><a href="#guides" data-event="guide_click" data-tool="guide-directory">Guides</a></nav>
+    <nav class="nav-links no-print"><a href="#tools" data-event="cta_click" data-tool="tool-directory">Document tools</a><a href="#income-guides" data-event="guide_click" data-tool="guide-directory">Guides</a></nav>
     <a class="cta no-print" href="#tools" data-event="cta_click" data-tool="tool-directory">Free Tools</a>
   </div>
 </header>
@@ -124,7 +125,7 @@
     <b>About this site.</b> IncomeProof provides templates for recording real transactions you enter yourself. We do <b>not</b> create employment verification letters, income proof letters, or any document that impersonates an employer or an organization. Those documents must be issued and signed by the actual employer.
   </div>
 
-  <section class="info" aria-labelledby="income-guides-heading">
+  <section class="info" id="income-guides" aria-labelledby="income-guides-heading">
     <h2 id="income-guides-heading">Which proof of income document do you need?</h2>
     <p class="lead">Requirements depend on who is reviewing your application. An employer can verify your job and pay, while self-employed applicants may need business and tax records. Check the requester's instructions before sending personal documents.</p>
     <div class="tools">
