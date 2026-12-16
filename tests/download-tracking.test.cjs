@@ -94,7 +94,7 @@ test('document formatter preserves only approved HR guide sources', () => {
       $: id => elements[id] || (elements[id] = { value: '', checked: false }),
       isoToday: () => '2026-12-16', paint() {},
     });
-    assert.equal(window.incomeproofSourcePage, allowed.includes(requested) ? requested : allowed[0]);
+    assert.equal(window.incomeproofSourcePage, allowed.includes(requested) ? requested : '');
     assert.equal(elements.title.value, 'Request for employment verification letter');
   }
 });
