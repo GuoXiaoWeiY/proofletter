@@ -116,3 +116,9 @@ test('visa request template uses visa-specific editable wording', () => {
     assert.equal(window.incomeproofSourcePage, requestedSource === 'employment-verification-letter-for-visa' ? requestedSource : '');
   }
 });
+
+test('payment receipt guides users to label installments accurately', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'payment-receipt', 'index.html'), 'utf8');
+  assert.match(page, /Installment 2 of 3/);
+  assert.match(page, /Record only the amount actually received/);
+});
