@@ -649,10 +649,7 @@
 </script>
 <!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script>
 <!-- IncomeProof event hooks (data-event dispatcher).
-     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
-     window.incomeproofTrack when defined. It makes NO network request: nothing is
-     recorded anywhere until an analytics tool is connected to dataLayer or
-     window.incomeproofTrack. -->
+     Fires a DOM CustomEvent and sends named events to GA4 through gtag when available. -->
 <script>
 (function(){
   var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};

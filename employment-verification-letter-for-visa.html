@@ -203,10 +203,7 @@
   </div>
 </footer>
 <!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script><!-- Cloudflare Pages Analytics --><!-- IncomeProof event hooks (data-event dispatcher).
-     Fires a DOM CustomEvent, pushes to window.dataLayer when present, and calls
-     window.incomeproofTrack when defined. It makes NO network request: nothing is
-     recorded anywhere until an analytics tool is connected to dataLayer or
-     window.incomeproofTrack. -->
+     Fires a DOM CustomEvent and sends named events to GA4 through gtag when available. -->
 <script>
 (function(){
   var TOOLS={'/':'home','/rent-receipt/':'rent-receipt','/payment-receipt/':'payment-receipt','/payslip/':'payslip','/document-formatter/':'document-formatter'};
@@ -222,7 +219,7 @@
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
-    if (typeof window.gtag === 'function') window.gtag('event', detail.event, {page_path:detail.page, tool_name:detail.tool, link_label:detail.label||''});
+    if(typeof window.gtag==='function')window.gtag('event',detail.event,{page_path:detail.page,tool_name:detail.tool,link_label:detail.label||''});
     try{document.dispatchEvent(new CustomEvent('incomeproof:'+detail.event,{detail:detail}));}catch(e){}
     if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
   }
