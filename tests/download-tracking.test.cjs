@@ -182,6 +182,10 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.ok(analyticsEvent, tool + ' sends tool_open through gtag');
     assert.equal(analyticsEvent[2].tool_name, tool);
     assert.equal(analyticsEvent[2].source_page, expectedSource);
+    window.ipTrack({event:'download_click',tool});
+    assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    window.ipTrack({event:'example_download',tool});
+    assert.equal(gtagCalls.at(-1)[2].source_page, '');
   }
 });
 

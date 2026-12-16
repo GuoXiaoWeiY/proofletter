@@ -621,6 +621,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
+    if(detail.event==='download_click'&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});
