@@ -14,6 +14,18 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
   assert.ok(page.includes('must be issued and signed by the actual employer'));
 });
 
+test('employment letter template identifies fiction and avoids universal timing claims', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-template.html'), 'utf8');
+  assert.ok(page.includes('fictional completed sample'));
+  assert.ok(page.includes('The names, company, contact details, dates, and figures below are invented'));
+  assert.ok(page.includes('Ask the recipient how recent the letter must be'));
+  assert.ok(!page.includes('under 10 minutes'));
+  assert.ok(!page.includes('60–90 days old'));
+  assert.ok(!page.includes('the top reason letters are rejected'));
+  const scripts = page.split('<script type="application/ld+json">').slice(1).map(part => part.split('</script>')[0].trim());
+  for (const script of scripts) assert.doesNotThrow(() => JSON.parse(script));
+});
+
 for (const tool of ['rent-receipt', 'payslip']) {
   test(tool + ' validates period order', () => {
     const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
