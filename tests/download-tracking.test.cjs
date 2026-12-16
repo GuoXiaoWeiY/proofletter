@@ -14,6 +14,19 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
   assert.ok(page.includes('must be issued and signed by the actual employer'));
 });
 
+test('salary guide referrals send guide_click events consistently', () => {
+  const files = ['index.html', 'employment-verification-letter-for-visa.html', 'employment-verification-letter-for-loan.html', 'what-is-proof-of-employment-letter.html'];
+  for (const file of files) {
+    const page = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const links = page.match(/<a\b[^>]*href="\/salary-verification-letter"[^>]*>/g) || [];
+    assert.ok(links.length > 0, file + ' links to the salary guide');
+    for (const link of links) {
+      assert.match(link, /data-event="guide_click"/);
+      assert.match(link, /data-tool="salary-verification-letter"/);
+    }
+  }
+});
+
 test('employment letter template identifies fiction and avoids universal timing claims', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-template.html'), 'utf8');
   assert.ok(page.includes('fictional completed sample'));
