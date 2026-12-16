@@ -141,3 +141,9 @@ test('404 recovery page preserves the true 404 and offers a relevant payment rec
   assert.match(html, /href="\/document-formatter\/"[^>]*data-tool="document-formatter"/i);
   assert.match(html, /gtag\('event',link\.getAttribute\('data-event'\)/);
 });
+
+test('privacy notice names the analytics services and explains excluded document data', () => {
+  const html = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+  assert.match(html, /Google Analytics 4 and Cloudflare Web Analytics/i);
+  assert.match(html, /We do not send the personal details entered into a document to analytics/i);
+});
