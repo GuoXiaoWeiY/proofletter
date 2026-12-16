@@ -503,7 +503,9 @@
     fillTable('pEarnBody', earnings);
     fillTable('pDedBody', deductions);
   }
+  var usingExample = false;
   function clearAll(){
+    usingExample = false;
     IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
     ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
     $('confirmReal').checked = false;
@@ -513,6 +515,7 @@
     paint();
   }
   function setSample(){
+    usingExample = true;
     Object.keys(SAMPLE).forEach(function(k){ $(k).value = SAMPLE[k]; });
     var e = monthEdges();
     $('periodFrom').value = e[0]; $('periodTo').value = e[1]; $('payDate').value = isoToday();
@@ -641,7 +644,7 @@
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
     }
-    try{ if(window.ipTrack)window.ipTrack({event:'download_click',tool:'payslip'}); }catch(e){}
+    try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'payslip'}); }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
 

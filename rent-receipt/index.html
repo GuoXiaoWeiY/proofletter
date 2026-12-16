@@ -437,13 +437,16 @@
     if(v.note){ $('pNoteWrap').style.display = ''; $('pNote').textContent = v.note; }
     else { $('pNoteWrap').style.display = 'none'; }
   }
+  var usingExample = false;
   function clearAll(){
+    usingExample = false;
     IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
     ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
     $('confirmReal').checked = false;
     paint();
   }
   function setSample(){
+    usingExample = true;
     Object.keys(SAMPLE).forEach(function(k){ $(k).value = SAMPLE[k]; });
     var t = isoToday(), e = monthEdges();
     $('paidDate').value = t; $('periodFrom').value = e[0]; $('periodTo').value = e[1];
@@ -582,7 +585,7 @@
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
     }
-    try{ if(window.ipTrack)window.ipTrack({event:'download_click',tool:'rent-receipt'}); }catch(e){}
+    try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'rent-receipt'}); }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
 
