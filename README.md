@@ -42,7 +42,7 @@ Run the offline download tracking checks with `node --test tests/download-tracki
 The site is hosted on Cloudflare Pages in project `incomeproof`. Deployments are manual, so pushing to `main` does not publish website code. To deploy the site files with Wrangler:
 
 ```sh
-wrangler pages deploy . --project-name incomeproof --branch main
+pwsh -File ./deploy.ps1
 ```
 
 Verify the live site after every production deployment.
