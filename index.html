@@ -60,7 +60,12 @@
   .nav-links{display:flex;gap:24px}
   .nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
   .nav-links a:hover{color:var(--brand)}
-  @media(max-width:680px){.nav-links{display:none}}
+  @media(max-width:680px){
+    .nav-links{gap:0;margin-left:auto;margin-right:8px}
+    .nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
+    .nav-links a[href="#tools"]{display:none}
+    .nav a.cta{padding:9px 10px;white-space:nowrap}
+  }
   .hero{padding:56px 0 24px;text-align:center}
   .hero h1{font-size:38px;line-height:1.2;font-weight:800;letter-spacing:-0.5px}
   .hero h1 em{color:var(--brand);font-style:normal}
