@@ -82,7 +82,9 @@
   .fld textarea{resize:vertical;min-height:58px}
   .fld textarea.body{min-height:130px;line-height:1.5}
   .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld.two>div{min-width:0}
+  .fld.two>div>label{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  @media(max-width:480px){.fld.two{grid-template-columns:minmax(0,1fr)}}
   .divider{border:0;border-top:1px solid var(--line);margin:20px 0}
   .confirm{display:flex;gap:9px;align-items:flex-start;background:#f6fbf8;border:1px solid #cfe8dc;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#315c49;margin:4px 0 14px}
   .confirm input{margin-top:3px;flex:none;width:15px;height:15px;accent-color:var(--green)}
@@ -173,8 +175,8 @@
       <h2>Document details</h2>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
-      <label class="fld two">
-        <div><span>Document type</span>
+      <div class="fld two">
+        <div><label for="docType">Document type</label>
           <select id="docType">
             <option>Formal letter</option>
             <option>Notice</option>
@@ -182,8 +184,8 @@
             <option>General document</option>
           </select>
         </div>
-        <div><span>Date</span><input id="docDate" type="date"></div>
-      </label>
+        <div><label for="docDate">Date</label><input id="docDate" type="date"></div>
+      </div>
 
       <label class="fld"><span>Heading / title</span><input id="title" placeholder="Request for rent payment confirmation" maxlength="120"></label>
 

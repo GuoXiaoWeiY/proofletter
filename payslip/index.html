@@ -80,7 +80,9 @@
   .fld input,.fld select{width:100%;border:1px solid #d5dbe4;border-radius:8px;padding:9px 11px;font:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}
   .fld input:focus,.fld select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
   .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld.two>div{min-width:0}
+  .fld.two>div>label{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  @media(max-width:480px){.fld.two{grid-template-columns:minmax(0,1fr)}}
   .rows-sec{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}
   .rows-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:12.5px;font-weight:700;color:#455064}
   .add-btn{background:#eef4ff;color:var(--brand);border:0;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
@@ -192,19 +194,19 @@
       <label class="fld"><span>Employer / company name</span><input id="employer" placeholder="Bright Studio Ltd" maxlength="80"></label>
       <label class="fld"><span>Employer address</span><input id="employerAddr" placeholder="9 Market Street, Springfield" maxlength="140"></label>
       <label class="fld"><span>Employee name</span><input id="employee" placeholder="Alex Chen" maxlength="80"></label>
-      <label class="fld two">
-        <div><span>Employee ID (optional)</span><input id="employeeId" placeholder="EMP-0142" maxlength="40"></div>
-        <div><span>Job title (optional)</span><input id="jobTitle" placeholder="Designer" maxlength="60"></div>
-      </label>
+      <div class="fld two">
+        <div><label for="employeeId">Employee ID (optional)</label><input id="employeeId" placeholder="EMP-0142" maxlength="40"></div>
+        <div><label for="jobTitle">Job title (optional)</label><input id="jobTitle" placeholder="Designer" maxlength="60"></div>
+      </div>
       <label class="fld"><span>Employee address (optional)</span><input id="employeeAddr" placeholder="42 Oak Avenue, Springfield" maxlength="140"></label>
 
-      <label class="fld two">
-        <div><span>Pay period from</span><input id="periodFrom" type="date"></div>
-        <div><span>Pay period to</span><input id="periodTo" type="date"></div>
-      </label>
-      <label class="fld two">
-        <div><span>Pay date</span><input id="payDate" type="date"></div>
-        <div><span>Currency</span>
+      <div class="fld two">
+        <div><label for="periodFrom">Pay period from</label><input id="periodFrom" type="date"></div>
+        <div><label for="periodTo">Pay period to</label><input id="periodTo" type="date"></div>
+      </div>
+      <div class="fld two">
+        <div><label for="payDate">Pay date</label><input id="payDate" type="date"></div>
+        <div><label for="currency">Currency</label>
           <select id="currency">
             <option value="USD">USD — $</option>
             <option value="EUR">EUR — €</option>
@@ -215,7 +217,7 @@
             <option value="SGD">SGD — S$</option>
           </select>
         </div>
-      </label>
+      </div>
 
       <div class="rows-sec">
         <div class="rows-head"><span>Earnings</span><button type="button" class="add-btn" id="addEarning">+ Add line</button></div>

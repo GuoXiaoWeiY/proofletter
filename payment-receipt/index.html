@@ -81,7 +81,9 @@
   .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
   .fld textarea{resize:vertical;min-height:58px}
   .fld.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fld.two>div>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  .fld.two>div{min-width:0}
+  .fld.two>div>label{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
+  @media(max-width:480px){.fld.two{grid-template-columns:minmax(0,1fr)}}
   .divider{border:0;border-top:1px solid var(--line);margin:20px 0}
   .confirm{display:flex;gap:9px;align-items:flex-start;background:#f6fbf8;border:1px solid #cfe8dc;border-radius:9px;padding:11px 12px;font-size:12.5px;color:#315c49;margin:4px 0 14px}
   .confirm input{margin-top:3px;flex:none;width:15px;height:15px;accent-color:var(--green)}
@@ -169,10 +171,10 @@
       <h2>Receipt details</h2>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
-      <label class="fld two">
-        <div><span>Receipt no.</span><input id="receiptNo" placeholder="PR-2026-001" maxlength="40"></div>
-        <div><span>Date paid</span><input id="paidDate" type="date"></div>
-      </label>
+      <div class="fld two">
+        <div><label for="receiptNo">Receipt no.</label><input id="receiptNo" placeholder="PR-2026-001" maxlength="40"></div>
+        <div><label for="paidDate">Date paid</label><input id="paidDate" type="date"></div>
+      </div>
 
       <label class="fld"><span>Payer name (who paid)</span><input id="payer" placeholder="Bright Studio Ltd" maxlength="80"></label>
       <label class="fld"><span>Payer address / contact (optional)</span><input id="payerAddr" placeholder="9 Market Street, Springfield" maxlength="140"></label>
@@ -181,9 +183,9 @@
 
       <label class="fld"><span>Payment for / reference</span><input id="purpose" placeholder="Web design services — invoice INV-204" maxlength="160"></label>
 
-      <label class="fld two">
-        <div><span>Amount</span><input id="amount" type="number" min="0" step="0.01" placeholder="850"></div>
-        <div><span>Currency</span>
+      <div class="fld two">
+        <div><label for="amount">Amount</label><input id="amount" type="number" min="0" step="0.01" placeholder="850"></div>
+        <div><label for="currency">Currency</label>
           <select id="currency">
             <option value="USD">USD — $</option>
             <option value="EUR">EUR — €</option>
@@ -194,7 +196,7 @@
             <option value="SGD">SGD — S$</option>
           </select>
         </div>
-      </label>
+      </div>
 
       <label class="fld"><span>Payment method</span>
         <select id="method">
