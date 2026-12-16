@@ -1,0 +1,105 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const localHosts = new Set(['incomeproof.co', 'www.incomeproof.co', 'incomeproof.pages.dev']);
+
+function htmlFiles(directory = root) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return htmlFiles(fullPath);
+    return entry.isFile() && entry.name.toLowerCase().endsWith('.html') ? [fullPath] : [];
+  });
+}
+
+function decodeHtml(value) {
+  return value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+}
+
+function sitePath(urlPath) {
+  const clean = decodeURIComponent(urlPath).replace(/^\/+/, '');
+  return clean ? clean : 'index.html';
+}
+
+function targetCandidates(urlPath) {
+  const relative = sitePath(urlPath);
+  if (relative.endsWith('/')) return [path.join(root, relative, 'index.html')];
+  if (path.extname(relative)) return [path.join(root, relative)];
+  return [path.join(root, relative + '.html'), path.join(root, relative, 'index.html')];
+}
+
+function anchorsIn(html) {
+  return new Set([...html.matchAll(/\b(?:id|name)\s*=\s*(["'])(.*?)\1/gi)].map(match => decodeHtml(match[2])));
+}
+
+function redirects() {
+  const file = path.join(root, '_redirects');
+  if (!fs.existsSync(file)) return new Set();
+  return new Set(fs.readFileSync(file, 'utf8').split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => line && !line.startsWith('#'))
+    .map(line => line.split(/\s+/)[0]));
+}
+
+test('local links resolve to files or declared redirects and fragments exist', () => {
+  const redirectPaths = redirects();
+  const failures = [];
+
+  for (const source of htmlFiles()) {
+    const html = fs.readFileSync(source, 'utf8');
+    const sourceUrl = 'https://incomeproof.co/' + path.relative(root, source).replace(/\\/g, '/');
+    for (const match of html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1/gi)) {
+      const href = decodeHtml(match[2]).trim();
+      if (!href || href.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
+      const url = new URL(href, sourceUrl);
+      if (!localHosts.has(url.hostname)) continue;
+
+      const candidates = targetCandidates(url.pathname);
+      const target = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+      if (!target) {
+        if (!redirectPaths.has(url.pathname)) failures.push(path.relative(root, source) + ' -> ' + href);
+        continue;
+      }
+      if (url.hash) {
+        const targetHtml = fs.readFileSync(target, 'utf8');
+        if (!anchorsIn(targetHtml).has(decodeURIComponent(url.hash.slice(1)))) {
+          failures.push(path.relative(root, source) + ' -> missing ' + url.hash + ' in ' + path.relative(root, target));
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(failures, []);
+});
+
+test('sitemap URLs resolve to pages with matching canonical URLs', () => {
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/gi)].map(match => decodeHtml(match[1].trim()));
+  assert.ok(urls.length > 0, 'sitemap contains URLs');
+  assert.equal(new Set(urls).size, urls.length, 'sitemap URLs are unique');
+
+  for (const value of urls) {
+    const url = new URL(value);
+    assert.equal(url.hostname, 'incomeproof.co', value + ' uses the canonical host');
+    const target = targetCandidates(url.pathname).find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+    assert.ok(target, value + ' resolves to a local page');
+    const html = fs.readFileSync(target, 'utf8');
+    const canonical = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i);
+    assert.ok(canonical, path.relative(root, target) + ' declares a canonical URL');
+    assert.equal(decodeHtml(canonical[1]), value, value + ' matches its page canonical');
+  }
+});
+
+test('all JSON-LD script blocks parse as JSON', () => {
+  let count = 0;
+  for (const file of htmlFiles()) {
+    const html = fs.readFileSync(file, 'utf8');
+    for (const match of html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+      count++;
+      assert.doesNotThrow(() => JSON.parse(match[1].trim()), path.relative(root, file));
+    }
+  }
+  assert.ok(count > 0, 'site includes structured data');
+});
