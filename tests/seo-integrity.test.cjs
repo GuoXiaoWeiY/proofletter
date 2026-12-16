@@ -122,3 +122,12 @@ test('salary guide targets employer-issued proof-of-income intent in its search 
   assert.match(html, /employer-issued <strong>proof of income letter<\/strong>/i);
   assert.match(html, /<link rel="canonical" href="https:\/\/incomeproof\.co\/salary-verification-letter">/i);
 });
+
+test('404 recovery page preserves the true 404 and offers a relevant payment receipt path', () => {
+  const html = fs.readFileSync(path.join(root, '404.html'), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex, follow">/i);
+  assert.match(html, /does not create invoices or tax documents/i);
+  assert.match(html, /href="\/payment-receipt\/"[^>]*data-tool="payment-receipt"/i);
+  assert.match(html, /href="\/document-formatter\/"[^>]*data-tool="document-formatter"/i);
+  assert.match(html, /gtag\('event',link\.getAttribute\('data-event'\)/);
+});

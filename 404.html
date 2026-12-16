@@ -37,13 +37,23 @@
     <div class="code">Error 404</div>
     <h1>This page doesn't exist</h1>
     <p>The link may be out of date, or the page may never have existed.</p>
+    <p>Looking for an invoice? IncomeProof does not create invoices or tax documents. If you need a receipt for a payment already received, use the payment receipt tool. A receipt records a completed payment, not a bill or invoice.</p>
     <p>IncomeProof has four free document tools and seven short guides.</p>
     <div class="links">
-      <a class="btn" href="/">Go to the home page</a>
-      <a class="ghost" href="/rent-receipt/">Rent receipt</a>
-      <a class="ghost" href="/payslip/">Payslip</a>
+      <a class="btn" href="/" data-event="cta_click" data-tool="home">Go to the home page</a>
+      <a class="ghost" href="/payment-receipt/" data-event="cta_click" data-tool="payment-receipt">Payment receipt</a>
+      <a class="ghost" href="/rent-receipt/" data-event="cta_click" data-tool="rent-receipt">Rent receipt</a>
+      <a class="ghost" href="/payslip/" data-event="cta_click" data-tool="payslip">Payslip</a>
+      <a class="ghost" href="/document-formatter/" data-event="cta_click" data-tool="document-formatter">Format a document</a>
     </div>
   </div>
+  <script>
+  document.addEventListener('click',function(e){
+    var link=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
+    if(!link||typeof gtag!=='function')return;
+    gtag('event',link.getAttribute('data-event'),{page_path:location.pathname,tool_name:link.getAttribute('data-tool')||''});
+  },true);
+  </script>
 </body>
 </html>
 

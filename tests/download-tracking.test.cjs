@@ -140,6 +140,22 @@ test('tool opens record the tool name and only an approved same-site guide sourc
   }
 });
 
+test('404 recovery clicks send the destination tool to GA4', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', '404.html'), 'utf8');
+  const match = page.match(/document\.addEventListener\('click',(function\(e\)\{[\s\S]*?\}),true\);/);
+  assert.ok(match, '404 page has a click-tracking handler');
+  const calls = [];
+  const handler = vm.runInNewContext('(' + match[1] + ')', {
+    location: { pathname: '/invoice-generator' },
+    gtag: (...args) => calls.push(args),
+  });
+  const link = { getAttribute: key => ({ 'data-event': 'cta_click', 'data-tool': 'payment-receipt' })[key] || null };
+  handler({ target: { closest: selector => selector === '[data-event]' ? link : null } });
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [[
+    'event', 'cta_click', { page_path: '/invoice-generator', tool_name: 'payment-receipt' },
+  ]]);
+});
+
 test('visa request template uses visa-specific editable wording', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const source = page.match(/function setVisaRequest\(\)\{[\s\S]*?\n  \}/)[0];
