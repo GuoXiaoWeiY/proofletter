@@ -133,6 +133,16 @@ test('apartment guide aligns its search title and heading with landlord letter q
   assert.match(html, /canonical" href="https:\/\/incomeproof\.co\/employment-verification-letter-for-apartment"/i);
 });
 
+test('self-employment guide includes a clearly fictional completed sample and current sitemap date', () => {
+  const html = fs.readFileSync(path.join(root, 'self-employed-employment-verification-letter.html'), 'utf8');
+  assert.match(html, /<h3>Fictional completed example<\/h3>/i);
+  assert.match(html, /\$48,000 in gross business revenue and \$31,500 in net business profit/i);
+  assert.match(html, /The name, business, dates, and amounts in this example are fictional/i);
+  assert.match(html, /dateModified":"2026-12-17/);
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /<loc>https:\/\/incomeproof\.co\/self-employed-employment-verification-letter<\/loc><lastmod>2026-12-17<\/lastmod>/i);
+});
+
 test('404 recovery page preserves the true 404 and offers a relevant payment receipt path', () => {
   const html = fs.readFileSync(path.join(root, '404.html'), 'utf8');
   assert.match(html, /<meta name="robots" content="noindex, follow">/i);
