@@ -586,7 +586,7 @@
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
     doc.text(doc.splitTextToSize(v.employerAddr || '', 100)[0] || '', M, 32);
     doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor.apply(doc, INK);
-    doc.text('PAYSLIP', W-M, 26, {align:'right'});
+    doc.text(usingExample ? 'EXAMPLE PAYSLIP' : 'PAYSLIP', W-M, 26, {align:'right'});
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
     doc.text(readableDate(v.periodFrom) + ' - ' + readableDate(v.periodTo), W-M, 32, {align:'right'});
     doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, 37, W-M, 37);

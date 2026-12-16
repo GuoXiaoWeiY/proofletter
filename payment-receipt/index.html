@@ -467,7 +467,7 @@
 
     doc.setTextColor.apply(doc, GREY);
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('INCOMEPROOF  /  PAYMENT RECORD', M, 18);
+    doc.text(usingExample ? 'EXAMPLE  /  PAYMENT RECORD' : 'INCOMEPROOF  /  PAYMENT RECORD', M, 18);
     doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, 21, W-M, 21);
 
     doc.setTextColor.apply(doc, INK);

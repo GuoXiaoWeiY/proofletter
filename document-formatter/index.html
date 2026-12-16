@@ -489,7 +489,7 @@
       doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
       doc.text(doc.splitTextToSize('Formatted with IncomeProof. No signature, employment or income document is generated.', CW)[0], M, 283);
       doc.text('incomeproof.co', W-M, 283, {align:'right'});
-      doc.text('Page ' + pnum + ' of ' + pages, W/2, 283, {align:'center'});
+      doc.text((usingExample ? 'EXAMPLE  /  ' : '') + 'Page ' + pnum + ' of ' + pages, W/2, 283, {align:'center'});
     }
     return doc;
   }
