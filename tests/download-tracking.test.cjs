@@ -6,8 +6,8 @@ const vm = require('node:vm');
 
 test('homepage proof-of-income search snippet matches its destinations', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.ok(page.includes('<title>Proof of Income Letter Template &amp; Guide | IncomeProof</title>'));
-  assert.ok(page.includes('Need a proof of income letter?'));
+  assert.ok(page.includes('<title>Proof of Income Letter from Employer: Guide &amp; Sample | IncomeProof</title>'));
+  assert.ok(page.includes('Need a proof of income letter from your employer?'));
   assert.ok(page.includes('review a copyable letter sample'));
   assert.ok(page.includes('href="/employment-verification-letter-template"'));
   assert.ok(page.includes('href="/self-employed-employment-verification-letter"'));
