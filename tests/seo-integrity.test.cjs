@@ -121,6 +121,8 @@ test('salary guide targets employer-issued proof-of-income intent in its search 
   assert.match(html, /<meta name="description" content="Need a wage verification or proof of income letter from your employer\?/i);
   assert.match(html, /employer-issued <strong>proof of income letter<\/strong>/i);
   assert.match(html, /<link rel="canonical" href="https:\/\/incomeproof\.co\/salary-verification-letter">/i);
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /<loc>https:\/\/incomeproof\.co\/salary-verification-letter<\/loc>\s*<lastmod>2026-12-17<\/lastmod>/i);
 });
 
 test('404 recovery page preserves the true 404 and offers a relevant payment receipt path', () => {
