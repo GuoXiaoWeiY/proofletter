@@ -4,6 +4,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('homepage proof-of-income search snippet matches its destinations', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(page.includes('<title>Proof of Income Letter Template &amp; Guide | IncomeProof</title>'));
+  assert.ok(page.includes('Need a proof of income letter?'));
+  assert.ok(page.includes('review a copyable letter sample'));
+  assert.ok(page.includes('href="/employment-verification-letter-template"'));
+  assert.ok(page.includes('href="/self-employed-employment-verification-letter"'));
+  assert.ok(page.includes('must be issued and signed by the actual employer'));
+});
+
 for (const tool of ['rent-receipt', 'payslip']) {
   test(tool + ' validates period order', () => {
     const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
