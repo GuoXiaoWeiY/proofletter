@@ -74,6 +74,7 @@
   @media(max-width:940px){.tool-grid{grid-template-columns:1fr}}
   .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
   .panel h2{font-size:19px;margin-bottom:4px}
+  #receipt-details{scroll-margin-top:80px}
   .panel .hint{color:var(--muted);font-size:13px;margin-bottom:18px}
   .fld{display:block;margin-bottom:13px}
   .fld>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
@@ -168,7 +169,7 @@
 
   <div class="tool-grid">
     <section class="panel form-panel">
-      <h2>Receipt details</h2>
+      <h2 id="receipt-details" tabindex="-1">Receipt details</h2>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
       <div class="fld two">
@@ -301,6 +302,7 @@
     <h2>Rent receipt example for a partial payment</h2>
     <p><strong>Fictional example:</strong> A landlord receives $600 by bank transfer on December 3 toward $1,000 in December rent. The receipt records $600 as the amount received and December as the rent period.</p>
     <p><strong>Example receipt note:</strong> Partial payment toward December rent. Remaining December rent after this payment: $400.</p>
+    <p><a href="#receipt-details">Enter your rent payment details</a></p>
     <h2>Rent receipt vs. rent ledger</h2>
     <p>A receipt records one payment. A rent ledger summarizes multiple charges and payments over time. Keep each receipt consistent with the ledger, lease and actual payment records; a receipt alone does not establish the terms of a lease or prove future payments.</p>
     <p>If rent was paid in installments, record only the amount received and identify it as a partial payment. Do not describe a balance as paid in full unless it was actually paid. The organization reviewing a receipt may have its own requirements, so check before sharing it.</p>
