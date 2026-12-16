@@ -34,6 +34,11 @@ function anchorsIn(html) {
   return new Set([...html.matchAll(/\b(?:id|name)\s*=\s*(["'])(.*?)\1/gi)].map(match => decodeHtml(match[2])));
 }
 
+function localUrl(href, sourceUrl) {
+  const url = new URL(href, sourceUrl);
+  return ['http:', 'https:'].includes(url.protocol) && localHosts.has(url.hostname) ? url : null;
+}
+
 function redirects() {
   const file = path.join(root, '_redirects');
   if (!fs.existsSync(file)) return new Set();
@@ -52,9 +57,9 @@ test('local links resolve to files or declared redirects and fragments exist', (
     const sourceUrl = 'https://incomeproof.co/' + path.relative(root, source).replace(/\\/g, '/');
     for (const match of html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1/gi)) {
       const href = decodeHtml(match[2]).trim();
-      if (!href || href.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
-      const url = new URL(href, sourceUrl);
-      if (!localHosts.has(url.hostname)) continue;
+      if (!href) continue;
+      const url = localUrl(href, sourceUrl);
+      if (!url) continue;
 
       const candidates = targetCandidates(url.pathname);
       const target = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
@@ -72,6 +77,12 @@ test('local links resolve to files or declared redirects and fragments exist', (
   }
 
   assert.deepEqual(failures, []);
+});
+
+test('absolute same-site URLs are included in link validation', () => {
+  assert.equal(localUrl('https://incomeproof.co/payment-receipt/', 'https://incomeproof.co/').pathname, '/payment-receipt/');
+  assert.equal(localUrl('https://example.com/article', 'https://incomeproof.co/'), null);
+  assert.equal(localUrl('mailto:hello@incomeproof.co', 'https://incomeproof.co/'), null);
 });
 
 test('sitemap URLs resolve to pages with matching canonical URLs', () => {
