@@ -230,6 +230,7 @@
       <p class="hint">This is exactly what your PDF will look like.</p>
 
       <div class="paper" id="paper">
+        <p id="exampleNotice" hidden><strong>EXAMPLE</strong></p>
         <div class="p-top">
           <div class="p-brand">INCOMEPROOF · PAYMENT RECORD</div>
           <div class="p-brand" id="pNo">PR-2026-001</div>
@@ -408,6 +409,7 @@
     return o;
   }
   function paint(){
+    $('exampleNotice').hidden = !usingExample;
     var v = values(), a = amountValues();
     $('pNo').textContent = v.receiptNo || '—';
     $('pReceipt').textContent = v.receiptNo || '—';

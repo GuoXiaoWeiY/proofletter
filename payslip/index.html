@@ -252,6 +252,7 @@
       <p class="hint">This is exactly what your PDF will look like.</p>
 
       <div class="paper" id="paper">
+        <p id="exampleNotice" hidden><strong>EXAMPLE</strong></p>
         <div class="p-top">
           <div class="co"><span id="pEmployer">—</span><small id="pEmployerAddr"></small></div>
           <div class="title"><b>PAYSLIP</b><span id="pPeriodTop">—</span></div>
@@ -488,6 +489,7 @@
     tot.appendChild(t1); tot.appendChild(t2); body.appendChild(tot);
   }
   function paint(){
+    $('exampleNotice').hidden = !usingExample;
     var v = values(), t = totals();
     $('pEmployer').textContent = v.employer || '—';
     $('pEmployerAddr').textContent = v.employerAddr || '';

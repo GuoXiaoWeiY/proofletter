@@ -232,6 +232,7 @@
       <p class="hint">This is how your document will look in the PDF.</p>
 
       <div class="paper" id="paper">
+        <p id="exampleNotice" hidden><strong>EXAMPLE</strong></p>
         <div class="p-top">
           <div class="p-brand">INCOMEPROOF · DOCUMENT FORMATTER</div>
           <div class="p-brand" id="pType">Formal letter</div>
@@ -357,6 +358,7 @@
     return o;
   }
   function paint(){
+    $('exampleNotice').hidden = !usingExample;
     var v = values();
     $('pType').textContent = v.docType || 'Document';
     $('pSender').textContent = v.senderName || '—';
