@@ -42,6 +42,7 @@ test('apartment guide cross-links related loan and visa employment guides', () =
 test('high-intent guide tool CTAs preserve their source page into the tool URL', () => {
   const cases = [
     ['employment-verification-letter-template.html', 'document-formatter', true],
+    ['how-to-write-employment-verification-letter.html', 'document-formatter', true],
     ['salary-verification-letter.html', 'document-formatter', true],
     ['employment-verification-letter-for-apartment.html', 'document-formatter', true],
     ['employment-verification-letter-for-visa.html', 'document-formatter', true],
