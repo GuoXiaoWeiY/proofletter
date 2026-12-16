@@ -573,7 +573,6 @@
     var doc = buildPDF();
     if(!doc) return;
     try{
-      if(window.ipTrack)window.ipTrack({event:'download_click',tool:'rent-receipt'});
       doc.save('rent-receipt-' + safeName(values().receiptNo) + '.pdf');
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'PDF downloaded.';
@@ -581,7 +580,9 @@
     }catch(e){
       $('msg').style.color = '#b42318';
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
+      return;
     }
+    try{ if(window.ipTrack)window.ipTrack({event:'download_click',tool:'rent-receipt'}); }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
 
