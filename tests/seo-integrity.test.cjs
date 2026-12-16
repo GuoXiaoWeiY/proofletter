@@ -122,7 +122,8 @@ test('salary guide targets salary and wage verification intent in its search sni
   assert.match(html, /<h1>Salary Verification Letter: What HR Can Confirm<\/h1>/i);
   assert.match(html, /dateModified":"2026-12-17/);
   assert.match(html, /Updated December 17, 2026/);
-  assert.match(html, /employer-issued <strong>proof of income letter<\/strong>/i);
+  assert.match(html, /<strong>salary verification letter<\/strong>, sometimes called a wage verification letter/i);
+  assert.match(html, /one type of employer proof of income, with a focus on salary or wages/i);
   assert.match(html, /<link rel="canonical" href="https:\/\/incomeproof\.co\/salary-verification-letter">/i);
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /<loc>https:\/\/incomeproof\.co\/salary-verification-letter<\/loc>\s*<lastmod>2026-12-17<\/lastmod>/i);
