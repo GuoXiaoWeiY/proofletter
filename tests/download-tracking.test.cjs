@@ -27,6 +27,24 @@ test('salary guide referrals send guide_click events consistently', () => {
   }
 });
 
+test('high-intent guide tool CTAs preserve their source page into the tool URL', () => {
+  const cases = [
+    ['employment-verification-letter-template.html', 'document-formatter', true],
+    ['salary-verification-letter.html', 'document-formatter', true],
+    ['employment-verification-letter-for-apartment.html', 'document-formatter', true],
+    ['employment-verification-letter-for-visa.html', 'document-formatter', true],
+    ['employment-verification-letter-for-loan.html', 'payslip', true],
+    ['self-employed-employment-verification-letter.html', 'document-formatter', true],
+  ];
+  for (const [file, tool, hasSource] of cases) {
+    const page = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    const links = [...page.matchAll(new RegExp(`<a\\b[^>]*href=\"([^\"]*${tool}[^\"]*)\"[^>]*data-event=\"cta_click\"[^>]*data-tool=\"${tool}\"`, 'g'))];
+    assert.ok(links.length > 0, file + ' has a tracked ' + tool + ' CTA');
+    const expectedSource = file.slice(0, -5);
+    if (hasSource) for (const link of links) assert.ok(decodeURIComponent(link[1].replace(/&amp;/g, '&')).includes('source=' + expectedSource), file + ' passes its guide source');
+  }
+});
+
 test('employment letter template identifies fiction and avoids universal timing claims', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-template.html'), 'utf8');
   assert.ok(page.includes('fictional completed sample'));
