@@ -125,6 +125,14 @@ test('salary guide targets employer-issued proof-of-income intent in its search 
   assert.match(sitemap, /<loc>https:\/\/incomeproof\.co\/salary-verification-letter<\/loc>\s*<lastmod>2026-12-17<\/lastmod>/i);
 });
 
+test('apartment guide aligns its search title and heading with landlord letter queries', () => {
+  const html = fs.readFileSync(path.join(root, 'employment-verification-letter-for-apartment.html'), 'utf8');
+  assert.match(html, /<title>Employment Letter for a Landlord: Proof of Income Guide \| IncomeProof<\/title>/i);
+  assert.match(html, /<meta name="description" content="Applying for an apartment\? See what an employment letter for a landlord should verify/i);
+  assert.match(html, /<h1>Employment Letter for a Landlord: What to Request Before You Apply<\/h1>/i);
+  assert.match(html, /canonical" href="https:\/\/incomeproof\.co\/employment-verification-letter-for-apartment"/i);
+});
+
 test('404 recovery page preserves the true 404 and offers a relevant payment receipt path', () => {
   const html = fs.readFileSync(path.join(root, '404.html'), 'utf8');
   assert.match(html, /<meta name="robots" content="noindex, follow">/i);
