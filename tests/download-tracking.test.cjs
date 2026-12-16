@@ -28,7 +28,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
     assert.ok(match, 'download handler exists');
     assert.match(page, /function setSample\(\)\{\s*usingExample = true/);
     assert.match(page, /function clearAll\(\)\{\s*usingExample = false/);
-    for (const mode of ['regular', 'example', 'failed', 'invalid', 'tracking-error']) {
+    for (const mode of ['regular', 'example', 'failed', 'build-error', 'no-pdf', 'invalid', 'tracking-error']) {
       const calls = [];
       const msg = { style: {} };
       vm.runInNewContext('(' + match[1] + ')()', {
@@ -38,19 +38,23 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
         values: () => ({}),
         safeName: () => 'fixture',
         setTimeout() {},
-        buildPDF: () => ({ save() {
-          calls.push('save');
-          if (mode === 'failed') throw new Error('save failed');
-        } }),
+        buildPDF: () => {
+          if (mode === 'build-error') throw new Error('build failed');
+          if (mode === 'no-pdf') return null;
+          return { save() {
+            calls.push('save');
+            if (mode === 'failed') throw new Error('save failed');
+          } };
+        },
         window: { ipTrack(event) {
           calls.push({ ...event });
           if (mode === 'tracking-error') throw new Error('tracking failed');
         } },
       });
-      assert.deepEqual(calls, mode === 'invalid' ? [] : mode === 'failed' ? ['save'] : [
+      assert.deepEqual(calls, ['invalid', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
         'save', { event: mode === 'example' ? 'example_download' : 'download_click', tool },
       ], mode);
-      if (mode === 'failed') assert.match(msg.textContent, /Download failed/);
+      if (mode === 'failed' || mode === 'build-error') assert.match(msg.textContent, /Download failed.*Print/);
       if (mode === 'tracking-error') assert.equal(msg.textContent, 'PDF downloaded.');
     }
   });

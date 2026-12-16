@@ -639,9 +639,9 @@
   $('clearBtn').addEventListener('click', function(){ clearAll(); $('msg').textContent = ''; });
   $('dlBtn').addEventListener('click', function(){
     if(!validate()) return;
-    var doc = buildPDF();
-    if(!doc) return;
     try{
+      var doc = buildPDF();
+      if(!doc) return;
       doc.save('payslip-' + safeName(values().employee) + '.pdf');
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'PDF downloaded.';
