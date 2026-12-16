@@ -38,6 +38,12 @@ test('homepage footer gives the HR writing guide a descriptive tracked link', ()
   assert.ok(page.includes('href="/how-to-write-employment-verification-letter" data-event="guide_click" data-tool="how-to-write-employment-verification-letter">How to Write an Employment Verification Letter</a>'));
 });
 
+test('homepage guide section links directly to the HR writing checklist', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(page.includes('<h3>How to write an employment verification letter</h3>'));
+  assert.ok(page.includes('href="/how-to-write-employment-verification-letter" data-event="guide_click" data-tool="how-to-write-employment-verification-letter">Read the employment letter writing guide'));
+});
+
 test('apartment guide cross-links related loan and visa employment guides', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-for-apartment.html'), 'utf8');
   assert.match(page, /employment letter guide for a loan<\/a>/i);
