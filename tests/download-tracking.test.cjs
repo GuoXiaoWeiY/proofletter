@@ -102,15 +102,17 @@ test('document formatter preserves only approved HR guide sources', () => {
 test('visa request template uses visa-specific editable wording', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const source = page.match(/function setVisaRequest\(\)\{[\s\S]*?\n  \}/)[0];
-  const elements = Object.create(null);
-  const window = {};
-  vm.runInNewContext('(' + source + ')()', {
-    setHrRequest() { window.incomeproofSourcePage = 'employment-verification-letter-for-visa'; },
-    window, $: id => elements[id] || (elements[id] = { value: '' }), paint() {},
-  });
-  assert.match(elements.title.value, /visa application/);
-  assert.match(elements.body.value, /destination and visa category/);
-  assert.match(elements.body.value, /approved leave dates/);
-  assert.match(elements.body.value, /company policy/);
-  assert.equal(window.incomeproofSourcePage, 'employment-verification-letter-for-visa');
+  for (const requestedSource of ['employment-verification-letter-for-visa', '', 'unknown-page']) {
+    const elements = Object.create(null);
+    const window = {};
+    vm.runInNewContext('(' + source + ')()', {
+      setHrRequest() { window.incomeproofSourcePage = requestedSource === 'employment-verification-letter-for-visa' ? requestedSource : ''; },
+      window, $: id => elements[id] || (elements[id] = { value: '' }), paint() {},
+    });
+    assert.match(elements.title.value, /visa application/);
+    assert.match(elements.body.value, /destination and visa category/);
+    assert.match(elements.body.value, /approved leave dates/);
+    assert.match(elements.body.value, /company policy/);
+    assert.equal(window.incomeproofSourcePage, requestedSource === 'employment-verification-letter-for-visa' ? requestedSource : '');
+  }
 });
