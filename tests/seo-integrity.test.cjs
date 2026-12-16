@@ -117,9 +117,12 @@ test('all JSON-LD script blocks parse as JSON', () => {
 
 test('salary guide targets salary and wage verification intent in its search snippet', () => {
   const html = fs.readFileSync(path.join(root, 'salary-verification-letter.html'), 'utf8');
-  assert.match(html, /<title>Salary Verification Letter: What HR Can Confirm \| IncomeProof<\/title>/i);
+  assert.match(html, /<title>Salary &amp; Wage Verification Letter: HR Guide \| IncomeProof<\/title>/i);
   assert.match(html, /<meta name="description" content="Need a salary or wage verification letter\?/i);
-  assert.match(html, /<h1>Salary Verification Letter: What HR Can Confirm<\/h1>/i);
+  assert.match(html, /<h1>Salary and Wage Verification Letter: What HR Can Confirm<\/h1>/i);
+  assert.match(html, /"headline":"Salary & Wage Verification Letter: HR Guide"/i);
+  assert.match(html, /property="og:title" content="Salary &amp; Wage Verification Letter: HR Guide"/i);
+  assert.match(html, /name="twitter:title" content="Salary &amp; Wage Verification Letter: HR Guide"/i);
   assert.match(html, /dateModified":"2026-12-17/);
   assert.match(html, /Updated December 17, 2026/);
   assert.match(html, /<strong>salary verification letter<\/strong>, sometimes called a wage verification letter/i);
