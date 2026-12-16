@@ -117,8 +117,8 @@ test('all JSON-LD script blocks parse as JSON', () => {
 
 test('salary guide targets employer-issued proof-of-income intent in its search snippet', () => {
   const html = fs.readFileSync(path.join(root, 'salary-verification-letter.html'), 'utf8');
-  assert.match(html, /<title>Proof of Income Letter from Employer: Salary Guide \| IncomeProof<\/title>/i);
-  assert.match(html, /<meta name="description" content="Need a proof of income letter from your employer\?/i);
+  assert.match(html, /<title>Wage Verification Letter &amp; Proof of Income Guide \| IncomeProof<\/title>/i);
+  assert.match(html, /<meta name="description" content="Need a wage verification or proof of income letter from your employer\?/i);
   assert.match(html, /employer-issued <strong>proof of income letter<\/strong>/i);
   assert.match(html, /<link rel="canonical" href="https:\/\/incomeproof\.co\/salary-verification-letter">/i);
 });
