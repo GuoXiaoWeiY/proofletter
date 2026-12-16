@@ -230,7 +230,7 @@ test('404 recovery clicks send the destination tool to GA4', () => {
   const link = { getAttribute: key => ({ 'data-event': 'cta_click', 'data-tool': 'payment-receipt' })[key] || null };
   handler({ target: { closest: selector => selector === '[data-event]' ? link : null } });
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [[
-    'event', 'cta_click', { page_path: '/invoice-generator', tool_name: 'payment-receipt' },
+    'event', 'cta_click', { page_path: '/404', source_page: '404', tool_name: 'payment-receipt' },
   ]]);
 });
 

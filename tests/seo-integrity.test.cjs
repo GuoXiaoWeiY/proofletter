@@ -158,6 +158,8 @@ test('404 recovery page preserves the true 404 and offers a relevant payment rec
   assert.match(html, /href="\/document-formatter\/"[^>]*data-tool="document-formatter"/i);
   assert.match(html, /gtag\('event','page_not_found'\);/);
   assert.doesNotMatch(html, /gtag\('event','page_not_found',\s*\{/);
+  assert.match(html, /gtag\('config', 'G-CKLQTPQ3ZK', \{send_page_view:false,page_location:'https:\/\/incomeproof\.co\/404'\}\);/);
+  assert.doesNotMatch(html, /location\.pathname/);
   assert.match(html, /gtag\('event',link\.getAttribute\('data-event'\)/);
 });
 
