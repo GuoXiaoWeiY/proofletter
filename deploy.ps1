@@ -1,4 +1,11 @@
 $ErrorActionPreference = 'Stop'
+Push-Location $PSScriptRoot
+try {
+    node --test tests/*.test.cjs
+    if ($LASTEXITCODE) { throw 'Pre-deployment checks failed.' }
+} finally {
+    Pop-Location
+}
 $stage = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ('incomeproof-' + [guid]::NewGuid()))
 $archive = Join-Path $stage.FullName 'site.zip'
 $site = Join-Path $stage.FullName 'site'
