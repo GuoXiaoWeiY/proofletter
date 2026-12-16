@@ -14,6 +14,18 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
   assert.ok(page.includes('must be issued and signed by the actual employer'));
 });
 
+test('GitHub README links use a GA4 referral medium and identify their placement', () => {
+  const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+  const links = readme.split('https://incomeproof.co/').slice(1).map(part => new URL('https://incomeproof.co/' + part.split(/[ )]/)[0]));
+  assert.ok(links.length > 0);
+  for (const link of links) {
+    assert.equal(link.searchParams.get('utm_source'), 'github');
+    assert.equal(link.searchParams.get('utm_medium'), 'referral');
+    assert.equal(link.searchParams.get('utm_campaign'), 'readme');
+    assert.equal(link.searchParams.get('utm_content'), 'repository_readme');
+  }
+});
+
 test('salary guide referrals send guide_click events consistently', () => {
   const files = ['index.html', 'employment-verification-letter-for-visa.html', 'employment-verification-letter-for-loan.html', 'what-is-proof-of-employment-letter.html'];
   for (const file of files) {
