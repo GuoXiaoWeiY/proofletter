@@ -1,4 +1,7 @@
 $ErrorActionPreference = 'Stop'
+$repoStatus = git -C $PSScriptRoot status --porcelain --untracked-files=all
+if ($LASTEXITCODE) { throw 'Could not inspect the repository state.' }
+if ($repoStatus) { throw 'Commit all deployment changes before running pre-deployment checks.' }
 Push-Location $PSScriptRoot
 try {
     node --test tests/*.test.cjs
