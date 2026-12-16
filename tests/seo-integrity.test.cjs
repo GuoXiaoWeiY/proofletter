@@ -153,6 +153,8 @@ test('404 recovery page preserves the true 404 and offers a relevant payment rec
   assert.match(html, /does not create invoices or tax documents/i);
   assert.match(html, /href="\/payment-receipt\/"[^>]*data-tool="payment-receipt"/i);
   assert.match(html, /href="\/document-formatter\/"[^>]*data-tool="document-formatter"/i);
+  assert.match(html, /gtag\('event','page_not_found'\);/);
+  assert.doesNotMatch(html, /gtag\('event','page_not_found',\s*\{/);
   assert.match(html, /gtag\('event',link\.getAttribute\('data-event'\)/);
 });
 
