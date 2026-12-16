@@ -388,7 +388,9 @@
     paint();
   }
   function setHrRequest(){
-    window.incomeproofSourcePage = 'employment-verification-letter-template';
+    var source = params.get('source') || '';
+    var allowedSources = ['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','salary-verification-letter'];
+    window.incomeproofSourcePage = allowedSources.indexOf(source) !== -1 ? source : 'employment-verification-letter-template';
     usingExample = false;
     $('docType').value = 'Formal letter';
     $('title').value = 'Request for employment verification letter';
