@@ -2,22 +2,22 @@
 
 Free browser-based PDF tools for rent receipts, payment receipts, payslips, and document formatting. No sign-up is required. Form entries and PDF generation stay in your browser.
 
-**Website:** [incomeproof.co](https://incomeproof.co/)
+**Website:** [incomeproof.co](https://incomeproof.co/?utm_source=github&utm_medium=repository&utm_campaign=readme)
 
 ## Create a PDF
 
 | Tool | What it does |
 |---|---|
-| [Rent receipt generator](https://incomeproof.co/rent-receipt/) | Record a real rent payment and download a receipt. |
-| [Payment receipt generator](https://incomeproof.co/payment-receipt/) | Record a real payment, including amount, date, and method. |
-| [Payslip generator](https://incomeproof.co/payslip/) | Itemize earnings and deductions for a pay period. |
-| [Document formatter](https://incomeproof.co/document-formatter/) | Format a letter or document with headings, dates, contact details, and sign-off. |
+| [Rent receipt generator](https://incomeproof.co/rent-receipt/?utm_source=github&utm_medium=repository&utm_campaign=readme) | Record a real rent payment and download a receipt. |
+| [Payment receipt generator](https://incomeproof.co/payment-receipt/?utm_source=github&utm_medium=repository&utm_campaign=readme) | Record a real payment, including amount, date, and method. |
+| [Payslip generator](https://incomeproof.co/payslip/?utm_source=github&utm_medium=repository&utm_campaign=readme) | Itemize earnings and deductions for a pay period. |
+| [Document formatter](https://incomeproof.co/document-formatter/?utm_source=github&utm_medium=repository&utm_campaign=readme) | Format a letter or document with headings, dates, contact details, and sign-off. |
 
 The tools are free to use without an account. PDFs include a small “Generated with IncomeProof” footer. Output is formatted for A4 and prints on US Letter when set to fit the page.
 
 ## Employment and income letter guides
 
-IncomeProof also explains how employer-issued verification works. The guides cover [proof of employment letters](https://incomeproof.co/what-is-proof-of-employment-letter), [requesting an employment verification letter](https://incomeproof.co/how-to-write-employment-verification-letter), [salary verification letters](https://incomeproof.co/salary-verification-letter), [self-employment records](https://incomeproof.co/self-employed-employment-verification-letter), and [rental applications](https://incomeproof.co/employment-verification-letter-for-apartment).
+IncomeProof also explains how employer-issued verification works. The guides cover [proof of employment letters](https://incomeproof.co/what-is-proof-of-employment-letter?utm_source=github&utm_medium=repository&utm_campaign=readme), [requesting an employment verification letter](https://incomeproof.co/how-to-write-employment-verification-letter?utm_source=github&utm_medium=repository&utm_campaign=readme), [salary verification letters](https://incomeproof.co/salary-verification-letter?utm_source=github&utm_medium=repository&utm_campaign=readme), [self-employment records](https://incomeproof.co/self-employed-employment-verification-letter?utm_source=github&utm_medium=repository&utm_campaign=readme), and [rental applications](https://incomeproof.co/employment-verification-letter-for-apartment?utm_source=github&utm_medium=repository&utm_campaign=readme).
 
 **The tools do not create or verify employment or income proof letters.** An employer verification must be issued and signed by an authorized employer representative. Receipts should only record transactions that actually occurred.
 
