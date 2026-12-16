@@ -99,6 +99,47 @@ test('document formatter preserves only approved HR guide sources', () => {
   }
 });
 
+test('tool opens record the tool name and only an approved same-site guide source', () => {
+  const cases = [
+    ['rent-receipt', 'employment-verification-letter-for-apartment', 'https://incomeproof.co/employment-verification-letter-for-apartment?private=value#request-email'],
+    ['payment-receipt', '', ''],
+    ['payslip', '', 'https://example.com/employment-verification-letter-for-apartment'],
+    ['document-formatter', 'salary-verification-letter', ''],
+  ];
+
+  for (const [tool, expectedSource, referrer] of cases) {
+    const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    const marker = page.indexOf('window.ipTrack=emit;');
+    assert.ok(marker !== -1, tool + ' has the shared analytics dispatcher');
+    const scriptStart = page.lastIndexOf('<script>', marker);
+    const scriptEnd = page.indexOf('</script>', marker);
+    const source = page.slice(scriptStart + '<script>'.length, scriptEnd);
+    const dataLayer = [];
+    const gtagCalls = [];
+    const window = { dataLayer, gtag: (...args) => gtagCalls.push(args) };
+    if (expectedSource && tool === 'document-formatter') window.incomeproofSourcePage = expectedSource;
+    const document = { referrer, addEventListener() {}, dispatchEvent() {} };
+    const pathname = tool === 'document-formatter' ? '/document-formatter/' : '/' + tool + '/';
+
+    vm.runInNewContext(source, {
+      window, document, URL,
+      location: { pathname, origin: 'https://incomeproof.co' },
+      CustomEvent: function () {},
+    });
+
+    const event = dataLayer.find(item => item.event === 'tool_open');
+    assert.ok(event, tool + ' emits a tool_open event');
+    assert.equal(event.tool_name, tool);
+    assert.equal(event.page_path, pathname);
+    assert.equal(event.source_page, expectedSource);
+    assert.equal(JSON.stringify(event).includes('private=value'), false);
+    const analyticsEvent = gtagCalls.find(args => args[0] === 'event' && args[1] === 'tool_open');
+    assert.ok(analyticsEvent, tool + ' sends tool_open through gtag');
+    assert.equal(analyticsEvent[2].tool_name, tool);
+    assert.equal(analyticsEvent[2].source_page, expectedSource);
+  }
+});
+
 test('visa request template uses visa-specific editable wording', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const source = page.match(/function setVisaRequest\(\)\{[\s\S]*?\n  \}/)[0];

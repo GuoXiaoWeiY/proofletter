@@ -572,6 +572,21 @@
     if(typeof window.incomeproofTrack==='function'){try{window.incomeproofTrack(detail);}catch(e){}}
   }
   window.ipTrack=emit;
+  var tool=currentTool();
+  if(['rent-receipt','payment-receipt','payslip','document-formatter'].indexOf(tool)!==-1){
+    var allowedSources=['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter'];
+    var sourcePage=allowedSources.indexOf(window.incomeproofSourcePage||'')!==-1?window.incomeproofSourcePage:'';
+    if(!sourcePage){
+      try{
+        var referrer=new URL(document.referrer);
+        var referrerPage=referrer.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'');
+        if(referrer.origin===location.origin&&allowedSources.indexOf(referrerPage)!==-1)sourcePage=referrerPage;
+      }catch(e){}
+    }
+    var openEvent={event:'tool_open',tool:tool};
+    if(sourcePage)openEvent.source_page=sourcePage;
+    emit(openEvent);
+  }
   document.addEventListener('click',function(e){
     var el=e.target&&e.target.closest?e.target.closest('[data-event]'):null;
     if(!el)return;
