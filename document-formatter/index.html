@@ -406,6 +406,11 @@
       $('subject').value = 'Salary verification letter';
       $('body').value = 'Dear Human Resources,\n\nI need an employment and salary verification letter for [application or recipient]. Could you confirm which details your team can verify? The recipient has requested [list only the required details, such as gross salary or hourly wage and pay frequency].\n\nPlease let me know if you need a consent form or any other information from me.\n\nThank you for your help.';
     }
+    if(source === 'employment-verification-letter-for-apartment'){
+      $('title').value = 'Request for employment verification for a rental application';
+      $('subject').value = 'Employment verification for a rental application';
+      $('body').value = 'Dear Human Resources,\n\nI am applying to rent an apartment, and [property manager or landlord] has asked for an employment verification letter. Could you issue a signed letter confirming [list only the details requested, such as job title, start date, or employment status]?\n\nThe property manager requested [format or delivery instructions, if any]. Please let me know if you need my consent or any other information.\n\nThank you for your help.';
+    }
     $('signName').value = '';
     $('docDate').value = isoToday();
     $('confirmReal').checked = false;
