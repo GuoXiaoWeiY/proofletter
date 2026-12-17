@@ -4,6 +4,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('formatter blocks unchanged template placeholders only', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
+  const start = page.indexOf('  function validate(){');
+  const validate = page.slice(start, page.indexOf('  function wrap(', start));
+  for (const [body, tokens, expected] of [
+    ['For [period]', ['[period]'], false],
+    ['For December [see records]', ['[period]'], true],
+    ['For [period]', [], true],
+  ]) {
+    const focused = [];
+    const result = vm.runInNewContext(validate + 'validate()', {
+      usingExample: false, templatePlaceholders: tokens,
+      values: () => ({ title: 'Statement', senderName: 'Example', recipientName: 'Recipient', docDate: '2026-12-17', body }),
+      $: id => ({ checked: true, focus: () => focused.push(id) }),
+    });
+    assert.equal(result, expected);
+    assert.deepEqual(focused, expected ? [] : ['body']);
+  }
+});
+
 test('self-employment guide opens an editable statement without confirming it', () => {
   const root = path.join(__dirname, '..');
   const guide = fs.readFileSync(path.join(root, 'self-employed-employment-verification-letter.html'), 'utf8');

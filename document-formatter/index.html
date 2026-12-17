@@ -375,6 +375,7 @@
   var usingExample = false;
   function clearAll(){
     usingExample = false;
+    templatePlaceholders = [];
     IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
     ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
     $('confirmReal').checked = false;
@@ -431,6 +432,7 @@
     $('body').value = 'To whom it may concern,\n\nI, [your name], work as [role] and have been self-employed since [date]. I provide [brief description of your work].\n\nFor [start date to end date], my [gross business revenue or net income] was [amount and currency], based on [supporting records].\n\nPlease contact me if you need clarification.';
     paint();
   }
+  var templatePlaceholders = [];
   function validate(){
     var v = values();
     if(!$('confirmReal').checked){
@@ -441,6 +443,11 @@
     var need = ['title','senderName','recipientName','body','docDate'];
     for(var i=0;i<need.length;i++){
       if(!v[need[i]]){ $('msg').textContent = 'Please complete: ' + need[i].replace(/([A-Z])/g,' $1').toLowerCase() + '.'; $(need[i]).focus(); return false; }
+    }
+    if(!usingExample && templatePlaceholders.some(function(token){ return v.body.includes(token); })){
+      $('msg').textContent = 'Replace or remove the bracketed placeholders in the document body.';
+      $('body').focus();
+      return false;
     }
     $('msg').textContent = '';
     return true;
@@ -569,6 +576,7 @@
   if(params.get('template') === 'hr-request') setHrRequest();
   else if(params.get('template') === 'visa-request') setVisaRequest();
   else if(params.get('template') === 'self-employment-statement') setSelfEmploymentStatement();
+  templatePlaceholders = $('body').value.match(/\[[^\[\]\r\n]+\]/g) || [];
 })();
 </script>
 <!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff0fcfe7abf74a3488b2bfe1a0e88b85"}'></script>
