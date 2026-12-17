@@ -239,7 +239,8 @@ test('document formatter preserves only approved HR guide sources', () => {
     assert.equal(elements.title.value, title);
     if (apartment) {
       assert.ok(elements.body.value.includes('[property manager or landlord]'));
-      assert.ok(elements.body.value.includes('[format or delivery instructions, if any]'));
+      assert.ok(elements.body.value.includes('[deadline, format, and delivery instructions, if any]'));
+      assert.ok(elements.body.value.includes('If the instructions below ask for compensation'));
     }
     if (salary) assert.match(elements.body.value, /gross salary or hourly wage and pay frequency/);
     assert.equal(elements.confirmReal.checked, false);
