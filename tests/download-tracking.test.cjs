@@ -183,11 +183,13 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     ['payment-receipt', '', ''],
     ['payslip', 'employment-verification-letter-for-loan', 'https://incomeproof.co/employment-verification-letter-for-loan'],
     ['payslip', '', 'https://example.com/employment-verification-letter-for-apartment'],
+    ['payslip', 'salary-verification-letter', '', '?source=salary-verification-letter'],
+    ['payslip', '', '', '?source=private-value'],
     ['document-formatter', 'self-employed-employment-verification-letter', 'https://incomeproof.co/self-employed-employment-verification-letter'],
     ['document-formatter', 'salary-verification-letter', ''],
   ];
 
-  for (const [tool, expectedSource, referrer] of cases) {
+  for (const [tool, expectedSource, referrer, search = ''] of cases) {
     const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
     const marker = page.indexOf('window.ipTrack=emit;');
     assert.ok(marker !== -1, tool + ' has the shared analytics dispatcher');
@@ -202,8 +204,8 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     const pathname = tool === 'document-formatter' ? '/document-formatter/' : '/' + tool + '/';
 
     vm.runInNewContext(source, {
-      window, document, URL,
-      location: { pathname, origin: 'https://incomeproof.co' },
+      window, document, URL, URLSearchParams,
+      location: { pathname, search, origin: 'https://incomeproof.co' },
       CustomEvent: function () {},
     });
 
