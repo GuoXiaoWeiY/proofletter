@@ -37,7 +37,11 @@ Then open `http://localhost:8000/`.
 
 For the document formatter, compare sessions with tool_open, tool_edit_start, and download_click in that order, grouped by Guide source when available. tool_edit_start is sent at most once per page load on the first user edit outside example mode. Prefilling a template does not count. Use download_validation_failed to investigate blocked attempts separately, since a session can contain several attempts and still complete a download.
 
-The document formatter emits `download_validation_failed` when validation blocks a non-example PDF download attempt. It includes the tool name and an approved guide source when known. Count it as a blocked attempt rather than a unique visitor or a successful download.
+All four PDF tools emit `download_validation_failed` when validation blocks a non-example PDF download attempt. The event includes the tool name and an approved guide source when known. Count these events as attempts. A single session can include multiple attempts.
+
+### December 17, 2026 release comparison
+
+Compare December 10–16 with December 18–24 once both reports cover the full windows. Omit the release day. In Search Console, use Web Search and record clicks, impressions, CTR, and average position for the whole domain and separately for the homepage, salary guide, and writing guide. Record each guide’s latest crawl and index status separately. In GA4, compare Organic Search sessions and engaged sessions by landing page. Check sessions with tool opens, first edits (formatter only), and download events. Keep example downloads and validation attempts separate. Record the report cutoff and avoid drawing conclusions from a single click or session.
 
 The site uses Cloudflare Web Analytics and GA4 (`G-CKLQTPQ3ZK`). Tool page loads emit `tool_open` with the tool name. An approved same-site guide path is recorded as `source_page` when available. A PDF save call that returns without throwing emits `download_click` with the tool name and approved guide source when available. After Fill example, saves emit `example_download` until the form is cleared, even if example values were edited. Neither download event proves the file was retained. Do not add personal form values or full referrer URLs to analytics events.
 
