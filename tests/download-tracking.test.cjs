@@ -4,6 +4,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('formatter records one real edit per page without field data', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
+  const start = page.indexOf('  var startedEditing = false;');
+  const code = page.slice(start, page.indexOf('  IDS.forEach', start));
+  const calls = [];
+  vm.runInNewContext(code + '\n' + [
+    'onDocumentEdit({isTrusted:false});',
+    'usingExample = true; onDocumentEdit({isTrusted:true});',
+    'usingExample = false; onDocumentEdit({isTrusted:true,target:{value:"private"}});',
+    'onDocumentEdit({isTrusted:true});',
+  ].join('\n'), { paint() {}, usingExample: false, window: { ipTrack: event => calls.push({...event}) } });
+  assert.deepEqual(calls, [{event:'tool_edit_start', tool:'document-formatter'}]);
+});
+
 test('formatter blocks unchanged template placeholders only', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const start = page.indexOf('  function validate(){');
@@ -274,6 +288,8 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     window.ipTrack({event:'download_click',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
     if (tool === 'document-formatter') {
+      window.ipTrack({event:'tool_edit_start',tool});
+      assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
       window.ipTrack({event:'download_validation_failed',tool});
       assert.equal(gtagCalls.at(-1)[1], 'download_validation_failed');
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
