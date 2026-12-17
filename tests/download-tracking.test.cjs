@@ -149,13 +149,13 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
     assert.ok(match, 'download handler exists');
     assert.match(page, /function setSample\(\)\{\s*usingExample = true/);
     assert.match(page, /function clearAll\(\)\{\s*usingExample = false/);
-    for (const mode of ['regular', 'example', 'failed', 'build-error', 'no-pdf', 'invalid', 'tracking-error']) {
+    for (const mode of ['regular', 'example', 'failed', 'build-error', 'no-pdf', 'invalid', 'invalid-example', 'tracking-error']) {
       const calls = [];
       const msg = { style: {} };
       vm.runInNewContext('(' + match[1] + ')()', {
-        usingExample: mode === 'example',
+        usingExample: mode === 'example' || mode === 'invalid-example',
         $: () => msg,
-        validate: () => mode !== 'invalid',
+        validate: () => !mode.startsWith('invalid'),
         values: () => ({}),
         safeName: () => 'fixture',
         setTimeout() {},
@@ -172,7 +172,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
           if (mode === 'tracking-error') throw new Error('tracking failed');
         } },
       });
-      assert.deepEqual(calls, mode === 'invalid' && tool === 'document-formatter' ? [{ event: 'download_validation_failed', tool }] : ['invalid', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
+      assert.deepEqual(calls, mode === 'invalid' && tool === 'document-formatter' ? [{ event: 'download_validation_failed', tool }] : ['invalid', 'invalid-example', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
         'save', { event: mode === 'example' ? 'example_download' : 'download_click', tool },
       ], mode);
       if (mode === 'failed' || mode === 'build-error') assert.match(msg.textContent, /Download failed.*Print/);
