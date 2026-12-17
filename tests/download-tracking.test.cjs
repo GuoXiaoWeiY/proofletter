@@ -181,6 +181,8 @@ test('tool opens record the tool name and only an approved same-site guide sourc
   const cases = [
     ['rent-receipt', 'employment-verification-letter-for-apartment', 'https://incomeproof.co/employment-verification-letter-for-apartment?private=value#request-email'],
     ['payment-receipt', '', ''],
+    ['rent-receipt', 'employment-verification-letter-for-apartment', '', '?source=employment-verification-letter-for-apartment'],
+    ['rent-receipt', '', '', '?source=private-value'],
     ['payslip', 'employment-verification-letter-for-loan', 'https://incomeproof.co/employment-verification-letter-for-loan'],
     ['payslip', '', 'https://example.com/employment-verification-letter-for-apartment'],
     ['payslip', 'salary-verification-letter', '', '?source=salary-verification-letter'],

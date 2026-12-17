@@ -638,6 +638,10 @@
     var allowedSources=['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter'];
     var sourcePage=allowedSources.indexOf(window.incomeproofSourcePage||'')!==-1?window.incomeproofSourcePage:'';
     if(!sourcePage){
+      var requestedSource=new URLSearchParams(location.search).get('source');
+      if(allowedSources.indexOf(requestedSource)!==-1)sourcePage=requestedSource;
+    }
+    if(!sourcePage){
       try{
         var referrer=new URL(document.referrer);
         var referrerPage=referrer.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'');
