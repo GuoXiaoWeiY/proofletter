@@ -18,6 +18,29 @@ test('formatter records one real edit per page without field data', () => {
   assert.deepEqual(calls, [{event:'tool_edit_start', tool:'document-formatter'}]);
 });
 
+test('formatter copies completed messages and handles unavailable clipboard', async () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
+  const start = page.indexOf("  $('copyBodyBtn').addEventListener");
+  const source = page.slice(start, page.indexOf('  function validate(){', start));
+  for (const mode of ['success', 'denied', 'placeholder']) {
+    let handler, focused = false, selected = false;
+    const writes = [];
+    const fields = {
+      copyBodyBtn: { addEventListener: (_, fn) => { handler = fn; } },
+      body: { value: mode === 'placeholder' ? 'Dear [name]' : 'Hello HR', focus() { focused = true; }, select() { selected = true; } },
+      msg: {},
+    };
+    vm.runInNewContext(source, {
+      $: id => fields[id], templatePlaceholders: ['[name]'],
+      navigator: { clipboard: { async writeText(value) { writes.push(value); if (mode === 'denied') throw new Error('denied'); } } },
+    });
+    await handler();
+    assert.deepEqual(writes, mode === 'placeholder' ? [] : ['Hello HR']);
+    assert.equal(focused, mode !== 'success');
+    assert.equal(selected, mode === 'denied');
+  }
+});
+
 test('formatter blocks unchanged template placeholders only', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const start = page.indexOf('  function validate(){');
@@ -50,7 +73,7 @@ test('self-employment guide opens an editable statement without confirming it', 
     const window = { location: { search: '?template=self-employment-statement&source=' + source } };
     vm.runInNewContext(template + setup, {
       window, URLSearchParams, paint() {}, clearAll() { fields.confirmReal.checked = false; },
-      $: id => fields[id] || (fields[id] = {}),
+      $: id => fields[id] || (fields[id] = { addEventListener() {} }),
     });
     assert.equal(fields.title.value, 'Self-employment statement');
     assert.ok(fields.body.value.includes('[gross business revenue or net income]'));

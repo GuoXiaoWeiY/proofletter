@@ -221,6 +221,7 @@
 
       <div class="btns">
         <button class="btn-primary" id="dlBtn">Download PDF</button>
+        <button class="btn-ghost" id="copyBodyBtn" type="button">Copy message</button>
         <button class="btn-secondary" id="printBtn">Print</button>
         <button class="btn-ghost" id="resetBtn" type="button">Fill example</button>
         <button class="btn-ghost" id="clearBtn" type="button">Clear all</button>
@@ -434,6 +435,22 @@
     paint();
   }
   var templatePlaceholders = [];
+  $('copyBodyBtn').addEventListener('click', async function(){
+    var field = $('body'), message = $('msg'), body = field.value.trim();
+    if(!body || templatePlaceholders.some(function(token){ return body.includes(token); })){
+      message.textContent = body ? 'Replace or remove the bracketed placeholders before copying.' : 'Enter a message to copy.';
+      field.focus();
+      return;
+    }
+    try{
+      await navigator.clipboard.writeText(body);
+      message.textContent = 'Message copied.';
+    }catch(e){
+      field.focus();
+      field.select();
+      message.textContent = 'Clipboard unavailable. Copy the selected message manually.';
+    }
+  });
   function validate(){
     var v = values();
     if(!$('confirmReal').checked){
