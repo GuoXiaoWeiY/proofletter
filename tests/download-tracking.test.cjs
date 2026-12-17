@@ -253,6 +253,11 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.equal(analyticsEvent[2].source_page, expectedSource);
     window.ipTrack({event:'download_click',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    if (tool === 'document-formatter') {
+      window.ipTrack({event:'download_validation_failed',tool});
+      assert.equal(gtagCalls.at(-1)[1], 'download_validation_failed');
+      assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    }
     window.ipTrack({event:'example_download',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, '');
   }

@@ -35,6 +35,8 @@ Then open `http://localhost:8000/`.
 
 ## Analytics and deployment
 
+The document formatter emits `download_validation_failed` when validation blocks a non-example PDF download attempt. It includes the tool name and an approved guide source when known. Count it as a blocked attempt rather than a unique visitor or a successful download.
+
 The site uses Cloudflare Web Analytics and GA4 (`G-CKLQTPQ3ZK`). Tool page loads emit `tool_open` with the tool name. An approved same-site guide path is recorded as `source_page` when available. A PDF save call that returns without throwing emits `download_click` with the tool name and approved guide source when available. After Fill example, saves emit `example_download` until the form is cleared, even if example values were edited. Neither download event proves the file was retained. Do not add personal form values or full referrer URLs to analytics events.
 
 Run the offline download tracking checks with `node --test tests/download-tracking.test.cjs`. These checks send no analytics events.
