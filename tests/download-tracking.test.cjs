@@ -4,6 +4,27 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('self-employment guide opens an editable statement without confirming it', () => {
+  const root = path.join(__dirname, '..');
+  const guide = fs.readFileSync(path.join(root, 'self-employed-employment-verification-letter.html'), 'utf8');
+  const tool = fs.readFileSync(path.join(root, 'document-formatter', 'index.html'), 'utf8');
+  assert.ok(guide.includes('?template=self-employment-statement&amp;source=self-employed-employment-verification-letter'));
+  const setup = tool.slice(tool.lastIndexOf('  clearAll();'), tool.lastIndexOf('})();', tool.indexOf('<!-- Cloudflare Pages Analytics')));
+  const template = tool.slice(tool.indexOf('  function setSelfEmploymentStatement(){'), tool.indexOf('  function validate(){'));
+  for (const source of ['self-employed-employment-verification-letter', 'unknown']) {
+    const fields = { confirmReal: { checked: true } };
+    const window = { location: { search: '?template=self-employment-statement&source=' + source } };
+    vm.runInNewContext(template + setup, {
+      window, URLSearchParams, paint() {}, clearAll() { fields.confirmReal.checked = false; },
+      $: id => fields[id] || (fields[id] = {}),
+    });
+    assert.equal(fields.title.value, 'Self-employment statement');
+    assert.ok(fields.body.value.includes('[gross business revenue or net income]'));
+    assert.equal(fields.confirmReal.checked, false);
+    assert.equal(window.incomeproofSourcePage, source === 'unknown' ? undefined : source);
+  }
+});
+
 test('homepage proof-of-income search snippet matches its destinations', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(page.includes('<title>Proof of Income Letter from Employer: Guide &amp; Sample | IncomeProof</title>'));
