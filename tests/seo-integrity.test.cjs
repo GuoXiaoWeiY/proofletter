@@ -149,6 +149,16 @@ test('visa guide removes duplicate request prompts and unsupported employer prom
   assert.doesNotMatch(html, /many will state an income range or annual figure/i);
 });
 
+test('HR writing guide avoids blanket claims about salary disclosure and letter freshness', () => {
+  const html = fs.readFileSync(path.join(root, 'how-to-write-employment-verification-letter.html'), 'utf8');
+  assert.match(html, /dateModified":"2026-12-17/);
+  assert.match(html, /Updated December 17, 2026/);
+  assert.match(html, /check whether the recipient sets a freshness window/i);
+  assert.match(html, /any required consent is obtained, and company policy permits disclosure/i);
+  assert.match(html, /Add verification contact details only if company policy permits/i);
+  assert.doesNotMatch(html, /loans and rentals almost always do/i);
+});
+
 test('self-employment guide includes a clearly fictional completed sample and current sitemap date', () => {
   const html = fs.readFileSync(path.join(root, 'self-employed-employment-verification-letter.html'), 'utf8');
   assert.match(html, /<h3>Fictional completed example<\/h3>/i);
