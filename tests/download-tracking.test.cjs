@@ -39,7 +39,7 @@ test('formatter copies completed messages and handles unavailable clipboard', as
     await handler();
     assert.deepEqual(writes, mode === 'placeholder' ? [] : ['Hello HR']);
     assert.equal(focused, mode === 'denied' || mode === 'placeholder');
-    assert.deepEqual(tracked, mode === 'success' ? [{ event: 'message_copy', tool: 'document-formatter' }] : []);
+    assert.deepEqual(tracked, mode === 'success' ? [{ event: 'message_copy', tool: 'document-formatter' }] : mode === 'example' ? [{ event: 'example_message_copy', tool: 'document-formatter' }] : []);
     assert.equal(selected, mode === 'denied');
   }
 });
@@ -343,6 +343,12 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
     if (tool === 'document-formatter') {
       window.ipTrack({event:'tool_edit_start',tool});
+      assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+      window.ipTrack({event:'example_message_copy',tool});
+      const exampleCopyEvent = dataLayer.filter(item => item && item.event === 'example_message_copy').at(-1);
+      assert.ok(exampleCopyEvent);
+      assert.equal(exampleCopyEvent.source_page, expectedSource);
+      assert.equal(gtagCalls.at(-1)[1], 'example_message_copy');
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
       window.ipTrack({event:'message_copy',tool});
       const copyEvent = dataLayer.filter(item => item && item.event === 'message_copy').at(-1);

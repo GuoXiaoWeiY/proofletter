@@ -445,7 +445,7 @@
     try{
       await navigator.clipboard.writeText(body);
       message.textContent = 'Message copied.';
-      try{ if(!usingExample && window.ipTrack)window.ipTrack({event:'message_copy',tool:'document-formatter'}); }catch(e){}
+      try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_message_copy' : 'message_copy',tool:'document-formatter'}); }catch(e){}
     }catch(e){
       field.focus();
       field.select();
@@ -620,7 +620,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='download_click'||detail.event==='download_validation_failed'||detail.event==='tool_edit_start'||detail.event==='message_copy')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='download_click'||detail.event==='download_validation_failed'||detail.event==='tool_edit_start'||detail.event==='message_copy'||detail.event==='example_message_copy')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});

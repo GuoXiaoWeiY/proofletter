@@ -54,3 +54,5 @@ pwsh -File ./deploy.ps1
 ```
 
 Verify the live site after every production deployment.
+
+Successful copies of completed document bodies emit message_copy for regular documents and example_message_copy after Fill example. Example copies stay separate from regular copy conversions. Both events include only the tool and approved guide source, never the copied text.
