@@ -241,6 +241,20 @@ test('document formatter preserves only approved HR guide sources', () => {
       assert.ok(elements.body.value.includes('[property manager or landlord]'));
       assert.ok(elements.body.value.includes('[deadline, format, and delivery instructions, if any]'));
       assert.ok(elements.body.value.includes('If the instructions below ask for compensation'));
+      const template = elements.body.value;
+      const placeholders = template.match(/\[[^\[\]\r\n]+\]/g);
+      const validate = page.slice(page.indexOf('  function validate(){'), page.indexOf('  function wrap('));
+      for (const remaining of [...placeholders, null]) {
+        const body = template.replace(/\[[^\[\]\r\n]+\]/g, token => token === remaining ? token : 'Example detail');
+        const focused = [];
+        const valid = vm.runInNewContext(validate + 'validate()', {
+          usingExample: false, templatePlaceholders: placeholders,
+          values: () => ({ title, senderName: 'Example', recipientName: 'HR', docDate: '2026-12-17', body }),
+          $: id => ({ checked: true, focus: () => focused.push(id) }),
+        });
+        assert.equal(valid, remaining === null);
+        assert.deepEqual(focused, remaining === null ? [] : ['body']);
+      }
     }
     if (salary) assert.match(elements.body.value, /gross salary or hourly wage and pay frequency/);
     assert.equal(elements.confirmReal.checked, false);
