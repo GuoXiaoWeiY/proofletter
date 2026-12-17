@@ -187,3 +187,9 @@ test('privacy notice names the analytics services and explains excluded document
   assert.match(html, /Google Analytics 4 and Cloudflare Web Analytics/i);
   assert.match(html, /We do not send the personal details entered into a document to analytics/i);
 });
+
+test('rent receipt hero provides a tracked shortcut to the form', () => {
+  const html = fs.readFileSync(path.join(root, 'rent-receipt', 'index.html'), 'utf8');
+  assert.match(html, /<a class="hero-cta" href="#receipt-details" data-event="cta_click" data-tool="rent-receipt">Start a rent receipt<\/a>/);
+  assert.match(html, /<h2 id="receipt-details" tabindex="-1">Receipt details<\/h2>/);
+});
