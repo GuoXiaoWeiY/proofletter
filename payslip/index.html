@@ -543,8 +543,16 @@
       $('periodTo').focus();
       return false;
     }
-    if(!earnings.some(function(r){ return parseFloat(r.amount) > 0; })){ $('msg').textContent = 'Enter at least one earnings amount.'; return false; }
-    if(t.net < 0){ $('msg').textContent = 'Net pay is negative — check your earnings and deductions.'; return false; }
+    if(!earnings.some(function(r){ return parseFloat(r.amount) > 0; })){
+      $('msg').textContent = 'Enter at least one earnings amount.';
+      ($('earningsRows').querySelector('.amt') || $('addEarning')).focus();
+      return false;
+    }
+    if(t.net < 0){
+      $('msg').textContent = 'Net pay is negative — check your earnings and deductions.';
+      ($('deductionRows').querySelector('.amt') || $('addDeduction')).focus();
+      return false;
+    }
     $('msg').textContent = '';
     return true;
   }
