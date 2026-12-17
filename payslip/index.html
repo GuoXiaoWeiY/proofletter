@@ -640,7 +640,10 @@
   $('resetBtn').addEventListener('click', function(){ setSample(); $('msg').textContent = ''; });
   $('clearBtn').addEventListener('click', function(){ clearAll(); $('msg').textContent = ''; });
   $('dlBtn').addEventListener('click', function(){
-    if(!validate()) return;
+    if(!validate()){
+      try{ if(!usingExample && window.ipTrack)window.ipTrack({event:'download_validation_failed',tool:'payslip'}); }catch(e){}
+      return;
+    }
     try{
       var doc = buildPDF();
       if(!doc) return;
@@ -675,7 +678,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if(detail.event==='download_click'&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});

@@ -211,7 +211,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
           if (mode === 'tracking-error') throw new Error('tracking failed');
         } },
       });
-      assert.deepEqual(calls, mode === 'invalid' && tool === 'document-formatter' ? [{ event: 'download_validation_failed', tool }] : ['invalid', 'invalid-example', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
+      assert.deepEqual(calls, mode === 'invalid' ? [{ event: 'download_validation_failed', tool }] : ['invalid-example', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
         'save', { event: mode === 'example' ? 'example_download' : 'download_click', tool },
       ], mode);
       if (mode === 'failed' || mode === 'build-error') assert.match(msg.textContent, /Download failed.*Print/);
