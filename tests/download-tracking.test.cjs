@@ -187,7 +187,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
             if (mode === 'failed') throw new Error('save failed');
           } };
         },
-        window: { ipTrack(event) {
+        window: { incomeproofSourcePage: tool === 'document-formatter' ? 'salary-verification-letter' : '', ipTrack(event) {
           calls.push({ ...event });
           if (mode === 'tracking-error') throw new Error('tracking failed');
         } },

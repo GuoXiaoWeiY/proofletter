@@ -569,7 +569,7 @@
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
     }
-    try{ if(window.ipTrack){ var eventData={event:usingExample ? 'example_download' : 'download_click',tool:'document-formatter'}; if(window.incomeproofSourcePage)eventData.source_page=window.incomeproofSourcePage; window.ipTrack(eventData); } }catch(e){}
+    try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'document-formatter'}); }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
   clearAll();
