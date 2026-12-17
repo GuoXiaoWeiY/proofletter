@@ -269,16 +269,24 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     const source = page.slice(scriptStart + '<script>'.length, scriptEnd);
     const dataLayer = [];
     const gtagCalls = [];
-    const window = { dataLayer, gtag: (...args) => gtagCalls.push(args) };
+    const window = { dataLayer };
     if (expectedSource && tool === 'document-formatter') window.incomeproofSourcePage = expectedSource;
     const document = { referrer, addEventListener() {}, dispatchEvent() {} };
     const pathname = tool === 'document-formatter' ? '/document-formatter/' : '/' + tool + '/';
 
-    vm.runInNewContext(source, {
+    const bootstrap = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(match => match[1].includes("gtag('config'"));
+    assert.ok(bootstrap, tool + ' initializes Google Analytics');
+    const context = vm.createContext(Object.assign(window, {
       window, document, URL, URLSearchParams,
       location: { pathname, search, origin: 'https://incomeproof.co' },
       CustomEvent: function () {},
-    });
+    }));
+    vm.runInContext(bootstrap[1], context);
+    assert.deepEqual(Array.from(dataLayer[1]), ['config', 'G-CKLQTPQ3ZK']);
+    const queueGtag = window.gtag;
+    window.gtag = (...args) => { gtagCalls.push(args); queueGtag(...args); };
+    vm.runInContext(source, context);
+    assert.equal(dataLayer.at(-1)[1], 'tool_open');
 
     const event = dataLayer.find(item => item.event === 'tool_open');
     assert.ok(event, tool + ' emits a tool_open event');
