@@ -401,6 +401,11 @@
     $('subject').value = 'Employment verification letter';
     $('body').value = 'Dear Human Resources,\n\nI am writing to request an employment verification letter for [purpose]. Please let me know what information or documentation you need from me.\n\nThank you for your help.';
     $('closing').value = 'Kind regards';
+    if(source === 'salary-verification-letter'){
+      $('title').value = 'Request for salary verification letter';
+      $('subject').value = 'Salary verification letter';
+      $('body').value = 'Dear Human Resources,\n\nI need an employment and salary verification letter for [application or recipient]. Could you confirm which details your team can verify? The recipient has requested [list only the required details, such as gross salary or hourly wage and pay frequency].\n\nPlease let me know if you need a consent form or any other information from me.\n\nThank you for your help.';
+    }
     $('signName').value = '';
     $('docDate').value = isoToday();
     $('confirmReal').checked = false;

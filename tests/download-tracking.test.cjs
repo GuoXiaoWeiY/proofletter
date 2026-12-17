@@ -173,7 +173,10 @@ test('document formatter preserves only approved HR guide sources', () => {
       isoToday: () => '2026-12-16', paint() {},
     });
     assert.equal(window.incomeproofSourcePage, allowed.includes(requested) ? requested : '');
-    assert.equal(elements.title.value, 'Request for employment verification letter');
+    const salary = requested === 'salary-verification-letter';
+    assert.equal(elements.title.value, salary ? 'Request for salary verification letter' : 'Request for employment verification letter');
+    if (salary) assert.match(elements.body.value, /gross salary or hourly wage and pay frequency/);
+    assert.equal(elements.confirmReal.checked, false);
   }
 });
 
