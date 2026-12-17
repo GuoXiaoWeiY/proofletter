@@ -140,6 +140,15 @@ test('apartment guide aligns its search title and heading with landlord letter q
   assert.match(html, /canonical" href="https:\/\/incomeproof\.co\/employment-verification-letter-for-apartment"/i);
 });
 
+test('visa guide removes duplicate request prompts and unsupported employer promises', () => {
+  const html = fs.readFileSync(path.join(root, 'employment-verification-letter-for-visa.html'), 'utf8');
+  assert.match(html, /dateModified":"2026-12-17/);
+  assert.match(html, /Updated December 17, 2026/);
+  assert.equal((html.match(/href="#visa-next-heading"/g) || []).length, 1);
+  assert.match(html, /Employer practices vary. Ask HR what it is authorized to confirm under company policy/i);
+  assert.doesNotMatch(html, /many will state an income range or annual figure/i);
+});
+
 test('self-employment guide includes a clearly fictional completed sample and current sitemap date', () => {
   const html = fs.readFileSync(path.join(root, 'self-employed-employment-verification-letter.html'), 'utf8');
   assert.match(html, /<h3>Fictional completed example<\/h3>/i);
