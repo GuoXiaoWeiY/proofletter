@@ -35,6 +35,8 @@ Then open `http://localhost:8000/`.
 
 ## Analytics and deployment
 
+For the document formatter, compare sessions with tool_open, tool_edit_start, and download_click in that order, grouped by Guide source when available. tool_edit_start is sent at most once per page load on the first user edit outside example mode. Prefilling a template does not count. Use download_validation_failed to investigate blocked attempts separately, since a session can contain several attempts and still complete a download.
+
 The document formatter emits `download_validation_failed` when validation blocks a non-example PDF download attempt. It includes the tool name and an approved guide source when known. Count it as a blocked attempt rather than a unique visitor or a successful download.
 
 The site uses Cloudflare Web Analytics and GA4 (`G-CKLQTPQ3ZK`). Tool page loads emit `tool_open` with the tool name. An approved same-site guide path is recorded as `source_page` when available. A PDF save call that returns without throwing emits `download_click` with the tool name and approved guide source when available. After Fill example, saves emit `example_download` until the form is cleared, even if example values were edited. Neither download event proves the file was retained. Do not add personal form values or full referrer URLs to analytics events.
