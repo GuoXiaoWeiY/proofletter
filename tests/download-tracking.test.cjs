@@ -22,9 +22,10 @@ test('formatter copies completed messages and handles unavailable clipboard', as
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const start = page.indexOf("  $('copyBodyBtn').addEventListener");
   const source = page.slice(start, page.indexOf('  function validate(){', start));
-  for (const mode of ['success', 'denied', 'placeholder']) {
+  for (const mode of ['success', 'denied', 'placeholder', 'example']) {
     let handler, focused = false, selected = false;
     const writes = [];
+    const tracked = [];
     const fields = {
       copyBodyBtn: { addEventListener: (_, fn) => { handler = fn; } },
       body: { value: mode === 'placeholder' ? 'Dear [name]' : 'Hello HR', focus() { focused = true; }, select() { selected = true; } },
@@ -32,11 +33,13 @@ test('formatter copies completed messages and handles unavailable clipboard', as
     };
     vm.runInNewContext(source, {
       $: id => fields[id], templatePlaceholders: ['[name]'],
+      usingExample: mode === 'example', window: { ipTrack: event => tracked.push({ ...event }) },
       navigator: { clipboard: { async writeText(value) { writes.push(value); if (mode === 'denied') throw new Error('denied'); } } },
     });
     await handler();
     assert.deepEqual(writes, mode === 'placeholder' ? [] : ['Hello HR']);
-    assert.equal(focused, mode !== 'success');
+    assert.equal(focused, mode === 'denied' || mode === 'placeholder');
+    assert.deepEqual(tracked, mode === 'success' ? [{ event: 'message_copy', tool: 'document-formatter' }] : []);
     assert.equal(selected, mode === 'denied');
   }
 });
