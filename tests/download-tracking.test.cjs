@@ -122,6 +122,11 @@ test('homepage guide section links directly to the HR writing checklist', () => 
   assert.ok(page.includes('href="/how-to-write-employment-verification-letter" data-event="guide_click" data-tool="how-to-write-employment-verification-letter">Read the employment letter writing guide'));
 });
 
+test('homepage HR request email has a distinct tracked link label', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(page.includes('href="/how-to-write-employment-verification-letter#request-email" data-event="guide_click" data-tool="how-to-write-employment-verification-letter">Get the email template for asking HR</a>'));
+});
+
 test('apartment guide cross-links related loan and visa employment guides', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'employment-verification-letter-for-apartment.html'), 'utf8');
   assert.match(page, /employment letter guide for a loan<\/a>/i);
