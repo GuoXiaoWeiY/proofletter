@@ -344,6 +344,12 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     if (tool === 'document-formatter') {
       window.ipTrack({event:'tool_edit_start',tool});
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+      window.ipTrack({event:'message_copy',tool});
+      const copyEvent = dataLayer.filter(item => item && item.event === 'message_copy').at(-1);
+      assert.ok(copyEvent);
+      assert.equal(copyEvent.source_page, expectedSource);
+      assert.equal(gtagCalls.at(-1)[1], 'message_copy');
+      assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
       window.ipTrack({event:'download_validation_failed',tool});
       assert.equal(gtagCalls.at(-1)[1], 'download_validation_failed');
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
