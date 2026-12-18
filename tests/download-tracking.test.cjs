@@ -196,10 +196,10 @@ for (const tool of ['rent-receipt', 'payslip']) {
     const source = page.match(/function validate\(\)\{[\s\S]*?\r?\n  \}/)[0];
     for (const [from, to, expected] of [['2026-12-02', '2026-12-01', false], ['2026-12-01', '2026-12-01', true], ['', '', tool === 'rent-receipt']]) {
       const focus = [];
-      const fields = { employer: 'Example', employee: 'Example', landlord: 'Example', tenant: 'Example', property: 'Example', paidDate: '2026-12-03', payDate: '2026-12-03', amount: '100', periodFrom: from, periodTo: to };
+      const fields = { employer: 'Example', employee: 'Example', landlord: 'Example', tenant: 'Example', property: 'Example', paidDate: '2026-12-03', payDate: '2026-12-03', amount: '100', method: 'Cash', periodFrom: from, periodTo: to };
       const result = vm.runInNewContext('(' + source + ')()', {
         values: () => fields, totals: () => ({ net: 100 }), earnings: [{ amount: '100' }],
-        $: id => ({ checked: true, focus: () => focus.push(id) }),
+        $: id => ({ checked: true, style: {}, focus: () => focus.push(id) }),
       });
       assert.equal(result, expected);
       if (from > to) assert.deepEqual(focus, ['periodTo']);
@@ -237,6 +237,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
           if (mode === 'tracking-error') throw new Error('tracking failed');
         } },
       });
+      if(tool === 'rent-receipt') assert.equal(msg.hidden === false, ['regular','tracking-error'].includes(mode));
       assert.deepEqual(calls, mode === 'invalid' ? [{ event: 'download_validation_failed', tool }] : ['invalid-example', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
         'save', { event: mode === 'example' ? 'example_download' : 'download_click', tool },
       ], mode);
@@ -422,4 +423,20 @@ test('receipt tools measure the first real edit without field data', () => {
     vm.runInContext('usingExample=false; onReceiptEdit({isTrusted:true,target:{value:"private"}}); onReceiptEdit({isTrusted:true});', context);
     assert.deepEqual(calls, [{event:'tool_edit_start',tool}]);
   }
+});
+
+test('repeat rent receipts keep only reusable details and require a fresh confirmation', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'rent-receipt/index.html'), 'utf8');
+  const source = page.match(/function startAnotherReceipt\(\)\{[\s\S]*?\r?\n  \}/)[0];
+  const fields = {}, events = [];
+  const $ = id => fields[id] ||= { value: 'private', checked: true, style: {}, focus() { this.focused = true; } };
+  vm.runInNewContext(source + ';startAnotherReceipt();startAnotherReceipt()', {
+    $, usingExample: false, paint() { $('repeatOffer').hidden = true; },
+    window: { ipTrack(event) { events.push({...event}); } }
+  });
+  for (const id of ['receiptNo','paidDate','periodFrom','periodTo','amount','method','note']) assert.equal($(id).value, '');
+  for (const id of ['landlord','landlordAddr','tenant','property','currency']) assert.equal($(id).value, 'private');
+  assert.equal($('confirmReal').checked, false);
+  assert.equal($('receiptNo').focused, true);
+  assert.deepEqual(events, [{ event: 'receipt_restart', tool: 'rent-receipt' }]);
 });

@@ -207,7 +207,8 @@
 
       <label class="fld"><span>Payment method</span>
         <select id="method">
-          <option>Bank transfer</option>
+          <option value="" disabled>Choose a payment method</option>
+          <option selected>Bank transfer</option>
           <option>Cash</option>
           <option>Cheque</option>
           <option>Card</option>
@@ -230,6 +231,10 @@
         <button class="btn-secondary" id="printBtn">Print</button>
         <button class="btn-ghost" id="resetBtn" type="button">Fill example</button>
         <button class="btn-ghost" id="clearBtn" type="button">Clear all</button>
+      </div>
+      <div id="repeatOffer" hidden>
+        <button type="button" class="btn-secondary" id="repeatBtn">New receipt for the same tenant</button>
+        <p>Keep names, addresses and currency in this tab. Clear payment details and the receipt number.</p>
       </div>
       <div class="msg" id="msg" role="status" aria-live="polite"></div>
     </section>
@@ -433,6 +438,7 @@
     return o;
   }
   function paint(){
+    $('repeatOffer').hidden = true;
     $('exampleNotice').hidden = !usingExample;
     var v = values(), a = amountValues();
     $('pNo').textContent = v.receiptNo || '—';
@@ -453,7 +459,7 @@
   function clearAll(){
     usingExample = false;
     IDS.forEach(function(id){ var el = $(id); if(el && el.tagName !== 'SELECT') el.value = ''; });
-    ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = 0; });
+    ['docType','closing','currency','method'].forEach(function(id){ var el = $(id); if(el && el.tagName === 'SELECT') el.selectedIndex = id === 'method' ? 1 : 0; });
     $('confirmReal').checked = false;
     paint();
   }
@@ -467,6 +473,7 @@
   }
   function validate(){
     var v = values();
+    $('msg').style.color = '';
     if(!$('confirmReal').checked){
       $('msg').textContent = 'Please confirm that this receipt records an actual rent payment.';
       $('confirmReal').focus();
@@ -476,6 +483,7 @@
     for(var i=0;i<need.length;i++){
       if(!v[need[i]]){ $('msg').textContent = 'Please complete: ' + need[i].replace(/([A-Z])/g,' $1').toLowerCase() + '.'; $(need[i]).focus(); return false; }
     }
+    if(!v.method){ $('msg').textContent = 'Choose a payment method.'; $('method').focus(); return false; }
     if(v.periodFrom && v.periodTo && v.periodFrom > v.periodTo){
       $('msg').textContent = 'Rent period end date must be on or after the start date.';
       $('periodTo').focus();
@@ -606,7 +614,8 @@
       doc.save('rent-receipt-' + safeName(values().receiptNo) + '.pdf');
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'Your PDF download has started.';
-      setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
+      $('repeatOffer').hidden = usingExample;
+      setTimeout(function(){ if($('msg').textContent !== 'Your PDF download has started.') return; $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
     }catch(e){
       $('msg').style.color = '#b42318';
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
@@ -614,6 +623,17 @@
     }
     try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'rent-receipt'}); }catch(e){}
   });
+  function startAnotherReceipt(){
+    if(usingExample || $('repeatOffer').hidden) return;
+    ['receiptNo','paidDate','periodFrom','periodTo','amount','method','note'].forEach(function(id){ $(id).value = ''; });
+    $('confirmReal').checked = false;
+    $('msg').textContent = '';
+    $('msg').style.color = '';
+    paint();
+    $('receiptNo').focus();
+    try{ if(window.ipTrack) window.ipTrack({event:'receipt_restart',tool:'rent-receipt'}); }catch(e){}
+  }
+  $('repeatBtn').addEventListener('click', startAnotherReceipt);
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
 
   clearAll();
@@ -634,7 +654,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='tool_edit_start'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='receipt_restart'||detail.event==='tool_edit_start'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});
