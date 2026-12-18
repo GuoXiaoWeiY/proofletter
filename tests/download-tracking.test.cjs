@@ -500,3 +500,22 @@ test('payslip preview hides invalid totals and restores them after correction', 
   assert.equal($('pNet').textContent, '80');
   assert.equal($('deductionsTotal').textContent, '20');
 });
+for (const tool of ['rent-receipt', 'payment-receipt']) {
+  test(tool + ' rejects amounts that would round during export', () => {
+    const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    const source = page.match(/function validate\(\)\{[\s\S]*?\r?\n  \}/)[0];
+    for (const amount of ['0.001', '9.999', '0.01', '0.29', '1500.00']) {
+      const msg = {style: {}};
+      let focused;
+      const valid = vm.runInNewContext('(' + source + ')()', {
+        values: () => ({amount, payer:'A', payee:'B', landlord:'A', tenant:'B', property:'C', paidDate:'2026-12-18', method:'Cash'}),
+        $: id => id === 'msg' ? msg : {checked:true, focus() { focused = id; }}
+      });
+      assert.equal(valid, !['0.001', '9.999'].includes(amount), amount);
+      if (!valid) {
+        assert.equal(focused, 'amount');
+        assert.match(msg.textContent, /decimal places/);
+      }
+    }
+  });
+}

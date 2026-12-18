@@ -489,7 +489,13 @@
       $('periodTo').focus();
       return false;
     }
-    if(parseFloat(v.amount) <= 0){ $('msg').textContent = 'Amount must be greater than zero.'; $('amount').focus(); return false; }
+    var amount = Number(v.amount);
+    if(!Number.isFinite(amount) || amount <= 0){ $('msg').textContent = 'Amount must be greater than zero.'; $('amount').focus(); return false; }
+    if(Number(amount.toFixed(2)) !== amount){
+      $('msg').textContent = 'Enter an amount with at most two decimal places.';
+      $('amount').focus();
+      return false;
+    }
     $('msg').textContent = '';
     return true;
   }
