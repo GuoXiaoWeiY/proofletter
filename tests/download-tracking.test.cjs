@@ -341,6 +341,10 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.equal(analyticsEvent[2].source_page, expectedSource);
     window.ipTrack({event:'download_click',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    if (tool === 'rent-receipt' || tool === 'payment-receipt') {
+      window.ipTrack({event:'tool_edit_start',tool});
+      assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    }
     if (tool === 'document-formatter') {
       window.ipTrack({event:'tool_edit_start',tool});
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
@@ -403,4 +407,19 @@ test('payment receipt guides users to label installments accurately', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'payment-receipt', 'index.html'), 'utf8');
   assert.match(page, /Installment 2 of 3/);
   assert.match(page, /Record only the amount actually received/);
+});
+
+test('receipt tools measure the first real edit without field data', () => {
+  for (const tool of ['rent-receipt', 'payment-receipt']) {
+    const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    const start = page.indexOf('  var startedEditing = false;');
+    const source = page.slice(start, page.indexOf('  IDS.forEach', start));
+    const calls = [];
+    const context = vm.createContext({paint() {}, usingExample: false, window: {ipTrack: event => calls.push({...event})}});
+    vm.runInContext(source, context);
+    vm.runInContext('onReceiptEdit({isTrusted:false}); usingExample=true; onReceiptEdit({isTrusted:true});', context);
+    assert.equal(calls.length, 0);
+    vm.runInContext('usingExample=false; onReceiptEdit({isTrusted:true,target:{value:"private"}}); onReceiptEdit({isTrusted:true});', context);
+    assert.deepEqual(calls, [{event:'tool_edit_start',tool}]);
+  }
 });
