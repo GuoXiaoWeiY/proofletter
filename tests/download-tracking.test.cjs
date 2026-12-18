@@ -199,7 +199,7 @@ for (const tool of ['rent-receipt', 'payslip']) {
       const fields = { employer: 'Example', employee: 'Example', landlord: 'Example', tenant: 'Example', property: 'Example', paidDate: '2026-12-03', payDate: '2026-12-03', amount: '100', method: 'Cash', periodFrom: from, periodTo: to };
       const result = vm.runInNewContext('(' + source + ')()', {
         values: () => fields, totals: () => ({ net: 100 }), earnings: [{ amount: '100' }],
-        $: id => ({ checked: true, style: {}, focus: () => focus.push(id) }),
+        $: id => ({ checked: true, style: {}, querySelector: () => null, focus: () => focus.push(id) }),
       });
       assert.equal(result, expected);
       if (from > to) assert.deepEqual(focus, ['periodTo']);
@@ -342,7 +342,7 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.equal(analyticsEvent[2].source_page, expectedSource);
     window.ipTrack({event:'download_click',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
-    if (tool === 'rent-receipt' || tool === 'payment-receipt') {
+    if (tool !== 'document-formatter') {
       window.ipTrack({event:'tool_edit_start',tool});
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
     }
@@ -439,4 +439,64 @@ test('repeat rent receipts keep only reusable details and require a fresh confir
   assert.equal($('confirmReal').checked, false);
   assert.equal($('receiptNo').focused, true);
   assert.deepEqual(events, [{ event: 'receipt_restart', tool: 'rent-receipt' }]);
+});
+
+test('payslip blocks and focuses invalid earning and deduction amounts before export', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'payslip/index.html'), 'utf8');
+  const source = page.match(/function validate\(\)\{[\s\S]*?\r?\n  \}/)[0];
+  for (const host of ['earningsRows', 'deductionRows']) {
+    const msg = {style: {}};
+    let focused = false;
+    const result = vm.runInNewContext('(' + source + ')()', {
+      values: () => ({employer:'A', employee:'B', payDate:'2026-12-18', periodFrom:'2026-12-01', periodTo:'2026-12-15'}),
+      totals: () => ({net:120}), earnings: [{amount:'100'}],
+      $: id => id === 'msg' ? msg : {checked:true, querySelector(selector) {
+        return id === host && selector === '.amt:invalid' ? {focus() { focused = true; }} : null;
+      }}
+    });
+    assert.equal(result, false);
+    assert.equal(focused, true);
+    assert.match(msg.textContent, /decimal places/);
+  }
+});
+
+test('payslip tracks one trusted edit on static fields or new line items without values', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'payslip/index.html'), 'utf8');
+  const source = page.slice(page.indexOf('  var startedEditing = false;'), page.indexOf("  $('addEarning').addEventListener"));
+  for (const id of ['employee','currency','earningsRows','deductionRows']) {
+    const calls = [], handlers = {};
+    const context = vm.createContext({
+      IDS: ['employee','currency'], usingExample:true, paint() {},
+      $: name => ({addEventListener(type, handler) { if (id === name) handlers[type] = handler; }}),
+      window: {ipTrack(e) { calls.push({...e}); }}
+    });
+    vm.runInContext(source, context);
+    const edit = handlers[id === 'currency' ? 'change' : 'input'];
+    edit({isTrusted:true});
+    context.usingExample = false;
+    edit({isTrusted:false});
+    assert.equal(calls.length, 0);
+    edit({isTrusted:true, target:{value:'private'}});
+    edit({isTrusted:true});
+    assert.deepEqual(calls, [{event:'tool_edit_start',tool:'payslip'}]);
+  }
+});
+
+test('payslip preview hides invalid totals and restores them after correction', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'payslip/index.html'), 'utf8');
+  const source = page.match(/function paint\(\)\{[\s\S]*?\r?\n  \}/)[0];
+  const nodes = {};
+  let invalid = true;
+  const $ = id => nodes[id] ||= {style:{}, querySelector: selector => invalid && id === 'deductionRows' && selector === '.amt:invalid'};
+  const context = vm.createContext({$, usingExample:false, values:()=>({}), totals:()=>({earnings:100,deductions:invalid?-20:20,net:invalid?120:80}),
+    readableDate: String, fmt: String, wordsFor: String, fillTable(){}, earnings:[], deductions:[]});
+  vm.runInContext(source + ';paint()', context);
+  assert.equal($('earningsTotal').textContent, '100');
+  assert.equal($('deductionsTotal').textContent, '—');
+  assert.equal($('pNet').textContent, '—');
+  assert.match($('pNetWords').textContent, /decimal places/);
+  invalid = false;
+  vm.runInContext('paint()', context);
+  assert.equal($('pNet').textContent, '80');
+  assert.equal($('deductionsTotal').textContent, '20');
 });

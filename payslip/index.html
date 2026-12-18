@@ -500,10 +500,12 @@
     $('pEmpInfoWrap').style.display = (v.employeeId || v.jobTitle) ? '' : 'none';
     $('pPayDate').textContent = readableDate(v.payDate);
     $('pPeriodTop').textContent = (v.periodFrom || v.periodTo) ? (readableDate(v.periodFrom) + ' – ' + readableDate(v.periodTo)) : '—';
-    $('earningsTotal').textContent = fmt(t.earnings, false);
-    $('deductionsTotal').textContent = fmt(t.deductions, false);
-    $('pNet').textContent = fmt(t.net, false);
-    $('pNetWords').textContent = wordsFor(t.net);
+    var badEarning = $('earningsRows').querySelector('.amt:invalid');
+    var badDeduction = $('deductionRows').querySelector('.amt:invalid');
+    $('earningsTotal').textContent = badEarning ? '—' : fmt(t.earnings, false);
+    $('deductionsTotal').textContent = badDeduction ? '—' : fmt(t.deductions, false);
+    $('pNet').textContent = badEarning || badDeduction ? '—' : fmt(t.net, false);
+    $('pNetWords').textContent = badEarning || badDeduction ? 'Enter non-negative amounts with up to two decimal places.' : wordsFor(t.net);
     fillTable('pEarnBody', earnings);
     fillTable('pDedBody', deductions);
   }
@@ -530,6 +532,7 @@
   }
   function validate(){
     var v = values(), t = totals();
+    $('msg').style.color = '';
     if(!$('confirmReal').checked){
       $('msg').textContent = 'Please confirm this payslip records wages actually paid.';
       $('confirmReal').focus(); return false;
@@ -541,6 +544,12 @@
     if(v.periodFrom && v.periodTo && v.periodFrom > v.periodTo){
       $('msg').textContent = 'Pay period end date must be on or after the start date.';
       $('periodTo').focus();
+      return false;
+    }
+    var invalidAmount = $('earningsRows').querySelector('.amt:invalid') || $('deductionRows').querySelector('.amt:invalid');
+    if(invalidAmount){
+      $('msg').textContent = 'Enter non-negative amounts with up to two decimal places.';
+      invalidAmount.focus();
       return false;
     }
     if(!earnings.some(function(r){ return parseFloat(r.amount) > 0; })){
@@ -642,7 +651,16 @@
   }
   function safeName(s){ return (s || 'payslip').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'payslip'; }
 
-  IDS.forEach(function(id){ $(id).addEventListener('input', paint); $(id).addEventListener('change', paint); });
+  var startedEditing = false;
+  function trackEdit(event){
+    if(!event.isTrusted || startedEditing || usingExample || !window.ipTrack) return;
+    startedEditing = true;
+    try{ window.ipTrack({event:'tool_edit_start',tool:'payslip'}); }catch(e){}
+  }
+  function onFieldEdit(event){ paint(); trackEdit(event); }
+  IDS.forEach(function(id){ $(id).addEventListener('input', onFieldEdit); $(id).addEventListener('change', onFieldEdit); });
+  $('earningsRows').addEventListener('input', trackEdit);
+  $('deductionRows').addEventListener('input', trackEdit);
   $('addEarning').addEventListener('click', function(){ if(earnings.length < MAX){ earnings.push({desc:'', amount:''}); renderRows('earnings'); paint(); } });
   $('addDeduction').addEventListener('click', function(){ if(deductions.length < MAX){ deductions.push({desc:'', amount:''}); renderRows('deductions'); paint(); } });
   $('resetBtn').addEventListener('click', function(){ setSample(); $('msg').textContent = ''; });
@@ -658,7 +676,7 @@
       doc.save('payslip-' + safeName(values().employee) + '.pdf');
       $('msg').style.color = '#0e9f6e';
       $('msg').textContent = 'Your PDF download has started.';
-      setTimeout(function(){ $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
+      setTimeout(function(){ if($('msg').textContent !== 'Your PDF download has started.') return; $('msg').textContent = ''; $('msg').style.color = ''; }, 3000);
     }catch(e){
       $('msg').style.color = '#b42318';
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
@@ -686,7 +704,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='tool_edit_start'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});
