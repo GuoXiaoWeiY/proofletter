@@ -105,13 +105,24 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
 test('GitHub README links use a GA4 referral medium and identify their placement', () => {
   const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
   const links = readme.split('https://incomeproof.co/').slice(1).map(part => new URL('https://incomeproof.co/' + part.split(/[ )]/)[0]));
-  assert.ok(links.length > 0);
+  const placements = new Set();
+  const templates = [];
+  assert.ok(links.some(link => link.pathname === '/'));
   for (const link of links) {
+    const placement = link.searchParams.get('utm_content');
+    assert.match(placement, /^repository_readme_[a-z_]+$/);
+    assert.ok(!placements.has(placement), placement);
+    placements.add(placement);
+    assert.equal(link.searchParams.has('source'), false);
+    if (link.searchParams.has('template')) {
+      assert.equal(link.pathname, '/document-formatter/');
+      templates.push(link.searchParams.get('template'));
+    }
     assert.equal(link.searchParams.get('utm_source'), 'github');
     assert.equal(link.searchParams.get('utm_medium'), 'referral');
     assert.equal(link.searchParams.get('utm_campaign'), 'readme');
-    assert.equal(link.searchParams.get('utm_content'), 'repository_readme');
   }
+  assert.deepEqual(templates.sort(), ['hr-request','self-employment-statement','visa-request']);
 });
 
 test('salary guide referrals send guide_click events consistently', () => {
