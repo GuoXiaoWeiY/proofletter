@@ -101,6 +101,7 @@
   .btns{display:flex;gap:10px;flex-wrap:wrap}
   button{font:inherit;cursor:pointer;border-radius:8px;padding:11px 16px;font-weight:700;font-size:14px;border:1px solid transparent}
   .btn-primary{background:var(--brand);color:#fff;flex:1;min-width:170px}
+  .btn-primary:disabled{opacity:.7;cursor:default}
   .btn-primary:hover{background:var(--brand-dark)}
   .btn-secondary{background:#fff;color:var(--ink);border-color:#d5dbe4}
   .btn-secondary:hover{border-color:var(--brand);color:var(--brand)}
@@ -239,7 +240,7 @@
       </label>
 
       <div class="btns">
-        <button class="btn-primary" id="dlBtn">Download PDF</button>
+        <button class="btn-primary" id="dlBtn" disabled>Loading PDF…</button>
         <button class="btn-secondary" id="printBtn">Print</button>
         <button class="btn-ghost" id="resetBtn" type="button">Fill example</button>
         <button class="btn-ghost" id="clearBtn" type="button">Clear all</button>
@@ -338,11 +339,18 @@
   </div>
 </footer>
 
-<script src="/assets/jspdf.umd.min.js"></script>
+<script defer id="pdfLibrary" src="/assets/jspdf.umd.min.js"></script>
 <script>
 (function(){
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
+  function updatePdfButton(){
+    var ready = window.jspdf && typeof window.jspdf.jsPDF === 'function';
+    $('dlBtn').disabled = !ready;
+    $('dlBtn').textContent = ready ? 'Download PDF' : 'PDF unavailable — Use Print';
+  }
+  $('pdfLibrary').addEventListener('load', updatePdfButton);
+  $('pdfLibrary').addEventListener('error', updatePdfButton);
   var IDS = ['employer','employerAddr','employee','employeeId','jobTitle','employeeAddr','periodFrom','periodTo','payDate','currency'];
   var MAX = 8;
   var SAMPLE = {

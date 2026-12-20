@@ -639,3 +639,24 @@ test('receipt feedback points to public issues without attaching document detail
     assert.ok(link.includes('data-tool="' + tool + '"'));
   }
 });
+
+test('PDF loading never gates form setup and only enables download when ready', () => {
+  for (const tool of ['document-formatter','payslip','payment-receipt','rent-receipt']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    assert.match(html, /<script defer id="pdfLibrary" src="\/assets\/jspdf\.umd\.min\.js"><\/script>/);
+    assert.match(html, /id="dlBtn" disabled>Loading PDF/);
+    assert.doesNotMatch(html, /id="(?:printBtn|copyBodyBtn)"[^>]*disabled/);
+    const start = html.indexOf('  function updatePdfButton(');
+    const code = html.slice(start, html.indexOf('  var IDS', start));
+    for (const state of ['ready','error','missing']) {
+      const fields = { dlBtn: { disabled: true }, pdfLibrary: { addEventListener(k,fn) { this[k]=fn; } } };
+      const window = {};
+      vm.runInNewContext(code, {window, $: id => fields[id]});
+      assert.equal(fields.dlBtn.disabled, true);
+      if (state === 'ready') window.jspdf = {jsPDF: function() {}};
+      fields.pdfLibrary[state === 'error' ? 'error' : 'load']();
+      assert.equal(fields.dlBtn.disabled, state !== 'ready');
+      assert.match(fields.dlBtn.textContent, state === 'ready' ? /Download PDF/ : /Use Print/);
+    }
+  }
+});
