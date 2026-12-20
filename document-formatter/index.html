@@ -437,7 +437,8 @@
     paint();
   }
   function setSelfEmploymentStatement(){
-    if(params.get('source') === 'self-employed-employment-verification-letter') window.incomeproofSourcePage = 'self-employed-employment-verification-letter';
+    var source = params.get('source');
+    if(source === 'homepage' || source === 'self-employed-employment-verification-letter') window.incomeproofSourcePage = source;
     $('docType').value = 'Formal letter';
     $('title').value = 'Self-employment statement';
     $('subject').value = 'Self-employment and income';

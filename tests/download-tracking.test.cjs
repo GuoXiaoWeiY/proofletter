@@ -72,7 +72,7 @@ test('self-employment guide opens an editable statement without confirming it', 
   assert.ok(guide.includes('?template=self-employment-statement&amp;source=self-employed-employment-verification-letter'));
   const setup = tool.slice(tool.lastIndexOf('  clearAll();'), tool.lastIndexOf('})();', tool.indexOf('<!-- Cloudflare Pages Analytics')));
   const template = tool.slice(tool.indexOf('  function setSelfEmploymentStatement(){'), tool.indexOf('  function validate(){'));
-  for (const source of ['self-employed-employment-verification-letter', 'unknown']) {
+  for (const source of ['self-employed-employment-verification-letter', 'homepage', 'unknown', 'homepage?private=value']) {
     const fields = { confirmReal: { checked: true } };
     const window = { location: { search: '?template=self-employment-statement&source=' + source } };
     vm.runInNewContext(template + setup, {
@@ -82,7 +82,7 @@ test('self-employment guide opens an editable statement without confirming it', 
     assert.equal(fields.title.value, 'Self-employment statement');
     assert.ok(fields.body.value.includes('[gross business revenue or net income]'));
     assert.equal(fields.confirmReal.checked, false);
-    assert.equal(window.incomeproofSourcePage, source === 'unknown' ? undefined : source);
+    assert.equal(window.incomeproofSourcePage, ['homepage','self-employed-employment-verification-letter'].includes(source) ? source : undefined);
   }
 });
 
@@ -100,6 +100,12 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
   assert.ok(page.includes('href="/employment-verification-letter-template"'));
   assert.ok(page.includes('href="/self-employed-employment-verification-letter"'));
   assert.ok(page.includes('must be issued and signed by the actual employer'));
+  const notice = page.split('<div class="notice">')[1].split('</div>')[0];
+  assert.ok(notice.includes('href="/document-formatter/?template=self-employment-statement&amp;source=homepage" data-event="cta_click" data-tool="document-formatter"'));
+  const question = 'Can these tools create employment or income proof letters?';
+  const faq = page.split('<summary>' + question + '</summary>')[1].trim().split('</p>')[0].slice(3);
+  assert.ok(faq.includes('personal statement'));
+  assert.ok(page.includes(JSON.stringify(faq)));
 });
 
 test('GitHub README links use a GA4 referral medium and identify their placement', () => {
