@@ -269,7 +269,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
 test('document formatter preserves only approved HR guide sources', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const source = page.match(/function setHrRequest\(\)\{[\s\S]*?\n  \}/)[0];
-  const allowed = ['homepage', 'employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter', 'self-employed-employment-verification-letter'];
+  const allowed = ['homepage', 'how-to-write-employment-verification-letter', 'employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter', 'self-employed-employment-verification-letter'];
   for (const requested of [...allowed, 'unknown-page', '']) {
     const elements = Object.create(null);
     const window = {};
@@ -664,5 +664,34 @@ test('PDF loading never gates form setup and only enables download when ready', 
       assert.equal(fields.dlBtn.disabled, state !== 'ready');
       assert.match(fields.dlBtn.textContent, state === 'ready' ? /Download PDF/ : /Use Print/);
     }
+  }
+});
+
+test('writing guide offers an editable HR request separately from blank formatting', () => {
+  const source = 'how-to-write-employment-verification-letter';
+  const guide = fs.readFileSync(path.join(__dirname, '..', source + '.html'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter/index.html'), 'utf8');
+  const script = page.split('<script>').find(s => s.includes('function onDocumentEdit')).split('</script>')[0];
+  const section = guide.split('id="request-email"')[1].split('<h2>')[0];
+  assert.ok(section.includes('href="/document-formatter/?template=hr-request&amp;source=' + source + '"'));
+  assert.ok(guide.includes('href="/document-formatter/?source=' + source + '"'));
+  for (const prefix of ['', 'template=hr-request&']) {
+    const fields = {};
+    const window = {location:{search:'?' + prefix + 'source=' + source}};
+    const document = {getElementById(id) {
+      return fields[id] ||= {value:'', addEventListener() {}};
+    }};
+    vm.runInNewContext(script, {window, document, URLSearchParams});
+    assert.equal(window.incomeproofSourcePage, source);
+    assert.equal(fields.confirmReal.checked, false);
+    if (!prefix) {
+      assert.equal(fields.body.value, '');
+      continue;
+    }
+    assert.match(fields.body.value, /job title, employment status, and start date/);
+    for (const token of ['[Company]', '[Recipient]', '[date]', '[purpose]', '[delivery instructions]']) {
+      assert.ok(fields.body.value.includes(token));
+    }
+    assert.equal(fields.nextPlaceholder.hidden, false);
   }
 });
