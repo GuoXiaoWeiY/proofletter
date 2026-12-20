@@ -240,6 +240,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
         usingExample: mode === 'example' || mode === 'invalid-example',
         $: () => msg,
         validate: () => !mode.startsWith('invalid'),
+        needsBrowserFonts: () => false,
         values: () => ({}),
         safeName: () => 'fixture',
         setTimeout() {},
@@ -655,7 +656,7 @@ test('PDF loading never gates form setup and only enables download when ready', 
     const start = html.indexOf('  function updatePdfButton(');
     const code = html.slice(start, html.indexOf('  var IDS', start));
     for (const state of ['ready','error','missing']) {
-      const fields = { dlBtn: { disabled: true }, pdfLibrary: { addEventListener(k,fn) { this[k]=fn; } } };
+      const fields = { dlBtn: { disabled: true }, pdfFontHint: { hidden: true }, pdfLibrary: { addEventListener(k,fn) { this[k]=fn; } } };
       const window = {};
       vm.runInNewContext(code, {window, $: id => fields[id]});
       assert.equal(fields.dlBtn.disabled, true);
@@ -694,4 +695,38 @@ test('writing guide offers an editable HR request separately from blank formatti
     }
     assert.equal(fields.nextPlaceholder.hidden, false);
   }
+});
+test('formatter protects unsupported names and symbols without counting print as a download', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter/index.html'), 'utf8');
+  const script = page.split('<script>').find(s => s.includes('function onDocumentEdit')).split('</script>')[0];
+  const fields = {}, events = [];
+  const document = {getElementById(id) {
+    return fields[id] ||= {value:'', style:{}, focus(){}, addEventListener(k,fn){this[k]=fn;}};
+  }};
+  let prints = 0, builds = 0;
+  const window = {location:{search:''}, print(){prints++;}, ipTrack(e){events.push(e.event);},
+    jspdf:{jsPDF:class {constructor(){builds++; throw Error('test stop');}}}};
+  vm.runInNewContext(script, {document,window,URLSearchParams});
+  fields.pdfLibrary.load();
+  for(const [id,value] of Object.entries({title:'Letter',senderName:'张伟',recipientName:'López',body:'“Hello” — €100',docDate:'2026-12-20'})) fields[id].value=value;
+  fields.senderName.input({isTrusted:true});
+  assert.match(fields.dlBtn.textContent,/Save as PDF/);
+  fields.dlBtn.click();
+  assert.equal(prints,0);
+  fields.confirmReal.checked=true;
+  for(const [key,text] of [['senderName','张伟'],['body','₹500'],['signName','Аня'],['subject','أحمد']]){
+    fields[key].value=text;
+    fields[key].input({isTrusted:true});
+    assert.equal(fields.pdfFontHint.hidden,false);
+    fields.dlBtn.click();
+    fields[key].value='López — €100';
+    fields[key].input({isTrusted:true});
+  }
+  assert.equal(prints,4);
+  assert.equal(builds,0);
+  assert.equal(fields.pdfFontHint.hidden,true);
+  assert.equal(fields.dlBtn.textContent,'Download PDF');
+  assert.deepEqual(events,['tool_edit_start','download_validation_failed']);
+  fields.dlBtn.click();
+  assert.equal(builds,1);
 });
