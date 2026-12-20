@@ -394,7 +394,7 @@
   }
   function setHrRequest(){
     var source = params.get('source') || '';
-    var allowedSources = ['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','salary-verification-letter','self-employed-employment-verification-letter'];
+    var allowedSources = ['homepage','employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','salary-verification-letter','self-employed-employment-verification-letter'];
     window.incomeproofSourcePage = allowedSources.indexOf(source) !== -1 ? source : '';
     usingExample = false;
     $('docType').value = 'Formal letter';
@@ -653,7 +653,7 @@
   window.ipTrack=emit;
   var tool=currentTool();
   if(['rent-receipt','payment-receipt','payslip','document-formatter'].indexOf(tool)!==-1){
-    var allowedSources=['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter'];
+    var allowedSources=['homepage','employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter'];
     var sourcePage=allowedSources.indexOf(window.incomeproofSourcePage||'')!==-1?window.incomeproofSourcePage:'';
     if(!sourcePage){
       try{

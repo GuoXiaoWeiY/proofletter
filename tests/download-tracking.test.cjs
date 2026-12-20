@@ -94,6 +94,7 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
   assert.ok(page.includes('what employers can verify for proof-of-income letters and how to request one'));
   assert.ok(page.includes('<h1>Proof of Income Letter from an Employer<br><em>Guides &amp; Free Document Tools</em></h1>'));
   assert.ok(page.includes('<h3>Document Formatter</h3>'));
+  assert.ok(page.slice(page.indexOf('<h1>'), page.indexOf('<div class="badges">')).includes('<a href="/document-formatter/?template=hr-request&amp;source=homepage" data-event="cta_click" data-tool="document-formatter">Draft an email to HR</a>'));
   assert.ok(page.includes('<meta property="og:description" content="Learn what an employer proof of income letter includes'));
   assert.ok(page.includes('<meta name="twitter:description" content="Learn what an employer proof of income letter includes'));
   assert.ok(page.includes('href="/employment-verification-letter-template"'));
@@ -251,7 +252,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
 test('document formatter preserves only approved HR guide sources', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
   const source = page.match(/function setHrRequest\(\)\{[\s\S]*?\n  \}/)[0];
-  const allowed = ['employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter', 'self-employed-employment-verification-letter'];
+  const allowed = ['homepage', 'employment-verification-letter-template', 'employment-verification-letter-for-apartment', 'employment-verification-letter-for-visa', 'salary-verification-letter', 'self-employed-employment-verification-letter'];
   for (const requested of [...allowed, 'unknown-page', '']) {
     const elements = Object.create(null);
     const window = {};
@@ -301,6 +302,7 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     ['payslip', '', '', '?source=private-value'],
     ['document-formatter', 'self-employed-employment-verification-letter', 'https://incomeproof.co/self-employed-employment-verification-letter'],
     ['document-formatter', 'salary-verification-letter', ''],
+    ['document-formatter', 'homepage', '', '?template=hr-request&source=homepage'],
   ];
 
   for (const [tool, expectedSource, referrer, search = ''] of cases) {
