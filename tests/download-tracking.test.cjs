@@ -239,7 +239,7 @@ for (const tool of ['rent-receipt', 'payment-receipt', 'payslip', 'document-form
           if (mode === 'tracking-error') throw new Error('tracking failed');
         } },
       });
-      if(tool === 'rent-receipt') assert.equal(msg.hidden === false, ['regular','tracking-error'].includes(mode));
+      if(tool.endsWith('-receipt')) assert.equal(msg.hidden === false, ['regular','tracking-error'].includes(mode));
       assert.deepEqual(calls, mode === 'invalid' ? [{ event: 'download_validation_failed', tool }] : ['invalid-example', 'build-error', 'no-pdf'].includes(mode) ? [] : mode === 'failed' ? ['save'] : [
         'save', { event: mode === 'example' ? 'example_download' : 'download_click', tool },
       ], mode);
@@ -294,6 +294,7 @@ test('tool opens record the tool name and only an approved same-site guide sourc
   const cases = [
     ['rent-receipt', 'employment-verification-letter-for-apartment', 'https://incomeproof.co/employment-verification-letter-for-apartment?private=value#request-email'],
     ['payment-receipt', '', ''],
+    ['payment-receipt', 'salary-verification-letter', 'https://incomeproof.co/salary-verification-letter'],
     ['rent-receipt', 'employment-verification-letter-for-apartment', '', '?source=employment-verification-letter-for-apartment'],
     ['rent-receipt', '', '', '?source=private-value'],
     ['payslip', 'employment-verification-letter-for-loan', 'https://incomeproof.co/employment-verification-letter-for-loan'],
@@ -345,6 +346,10 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.equal(analyticsEvent[2].source_page, expectedSource);
     window.ipTrack({event:'download_click',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    if (tool.endsWith('-receipt')) {
+      window.ipTrack({event:'receipt_restart',tool});
+      assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    }
     if (tool !== 'document-formatter') {
       window.ipTrack({event:'tool_edit_start',tool});
       assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
@@ -548,4 +553,64 @@ test('formatter guides users through remaining template fields in message order'
   }
   fields.clearBtn.click();
   assert.equal(button.hidden, true);
+});
+
+test('payment receipts require a chosen method and isolate consecutive payments', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'payment-receipt/index.html'), 'utf8');
+  assert.match(page, /<select id="method">\s*<option value="" disabled>/);
+  const script = page.split('<script>').find(s => s.includes('function onReceiptEdit')).split('</script>')[0];
+  const fields = {}, events = [], pdfs = [];
+  const {jsPDF} = require('../assets/jspdf.umd.min.js');
+  function ReceiptPDF(options) {
+    const doc = new jsPDF(options);
+    doc.save = () => pdfs.push(doc.output());
+    return doc;
+  }
+  const $ = id => fields[id] ||= { value: '', style: {}, addEventListener(k,f) { this[k] = f; }, focus() { this.focused = true; } };
+  vm.runInNewContext(script, {
+    document: {getElementById: $}, window: {jspdf: {jsPDF: ReceiptPDF}, ipTrack(e) { events.push({...e}); }},
+    setTimeout() {}, Date
+  });
+  assert.equal($('repeatOffer').hidden, true);
+  const reusable = ['payer','payerAddr','payee','payeeAddr','currency'];
+  const payment = ['receiptNo','paidDate','purpose','amount','method'];
+  for (const id of reusable.concat(payment)) $(id).value = 'private';
+  $('receiptNo').value = 'R-101';
+  $('purpose').value = 'First installment';
+  $('amount').value = '45.50';
+  $('paidDate').value = '2026-12-10';
+  $('method').value = '';
+  $('confirmReal').checked = true;
+  $('dlBtn').click();
+  assert.equal($('method').focused, true);
+  assert.equal($('repeatOffer').hidden, true);
+  $('method').value = 'Cash';
+  $('dlBtn').click();
+  assert.equal($('repeatOffer').hidden, false);
+  assert.match(pdfs[0], /First installment/);
+  assert.match(pdfs[0], /Paid by: Cash/);
+  $('repeatBtn').click();
+  $('repeatBtn').click();
+  for (const id of reusable) assert.equal($(id).value, 'private');
+  for (const id of payment) assert.equal($(id).value, '');
+  assert.equal($('confirmReal').checked, false);
+  assert.equal($('receiptNo').focused, true);
+  assert.equal($('repeatOffer').hidden, true);
+  $('receiptNo').value = 'R-102';
+  $('purpose').value = 'Final installment';
+  $('amount').value = '54.50';
+  $('paidDate').value = '2026-12-11';
+  $('method').value = 'Card';
+  $('confirmReal').checked = true;
+  $('dlBtn').click();
+  assert.equal(pdfs.length, 2);
+  assert.match(pdfs[1], /Final installment/);
+  assert.match(pdfs[1], /Paid by: Card/);
+  assert.doesNotMatch(pdfs[1], /First installment|R-101|45\.50|Paid by: Cash/);
+  assert.deepEqual(events, [
+    {event:'download_validation_failed', tool:'payment-receipt'},
+    {event:'download_click', tool:'payment-receipt'},
+    {event:'receipt_restart', tool:'payment-receipt'},
+    {event:'download_click', tool:'payment-receipt'}
+  ]);
 });
