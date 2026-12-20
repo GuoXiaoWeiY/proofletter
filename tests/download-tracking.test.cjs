@@ -308,10 +308,15 @@ test('document formatter preserves only approved HR guide sources', () => {
   }
 });
 
-test('tool opens record the tool name and only an approved same-site guide source', () => {
+test('tool opens and follow-up events retain only approved internal sources', () => {
   const cases = [
     ['rent-receipt', 'employment-verification-letter-for-apartment', 'https://incomeproof.co/employment-verification-letter-for-apartment?private=value#request-email'],
-    ['payment-receipt', '', ''],
+    ...['rent-receipt','payment-receipt','payslip','document-formatter'].flatMap(tool => [
+      [tool, 'homepage', 'https://incomeproof.co/?utm_source=directory&private=value#tools'],
+      [tool, '', 'https://example.com/?private=value'],
+      [tool, '', 'https://incomeproof.co/unknown?private=value'],
+      [tool, '', ''],
+    ]),
     ['payment-receipt', 'salary-verification-letter', 'https://incomeproof.co/salary-verification-letter'],
     ['rent-receipt', 'employment-verification-letter-for-apartment', '', '?source=employment-verification-letter-for-apartment'],
     ['rent-receipt', '', '', '?source=private-value'],
@@ -334,7 +339,7 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     const dataLayer = [];
     const gtagCalls = [];
     const window = { dataLayer };
-    if (expectedSource && tool === 'document-formatter') window.incomeproofSourcePage = expectedSource;
+    if (expectedSource && !referrer && tool === 'document-formatter') window.incomeproofSourcePage = expectedSource;
     const document = { referrer, addEventListener() {}, dispatchEvent() {} };
     const pathname = tool === 'document-formatter' ? '/document-formatter/' : '/' + tool + '/';
 
@@ -363,6 +368,8 @@ test('tool opens record the tool name and only an approved same-site guide sourc
     assert.equal(analyticsEvent[2].tool_name, tool);
     assert.equal(analyticsEvent[2].source_page, expectedSource);
     window.ipTrack({event:'download_click',tool});
+    assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
+    window.ipTrack({event:'download_validation_failed',tool});
     assert.equal(gtagCalls.at(-1)[2].source_page, expectedSource);
     if (tool.endsWith('-receipt')) {
       window.ipTrack({event:'receipt_restart',tool});

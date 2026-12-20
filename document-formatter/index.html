@@ -691,7 +691,10 @@
       try{
         var referrer=new URL(document.referrer);
         var referrerPage=referrer.pathname.replace(/^\/+|\/+$/g,'').replace(/\.html$/,'');
-        if(referrer.origin===location.origin&&allowedSources.indexOf(referrerPage)!==-1)sourcePage=referrerPage;
+        if(referrer.origin===location.origin){
+          if(referrer.pathname==='/')sourcePage='homepage';
+          else if(allowedSources.indexOf(referrerPage)!==-1)sourcePage=referrerPage;
+        }
       }catch(e){}
     }
     var openEvent={event:'tool_open',tool:tool};
