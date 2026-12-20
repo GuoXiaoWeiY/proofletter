@@ -625,3 +625,17 @@ test('payment receipts require a chosen method and isolate consecutive payments'
     {event:'download_click', tool:'payment-receipt'}
   ]);
 });
+
+test('receipt feedback points to public issues without attaching document details', () => {
+  for (const tool of ['payment-receipt', 'rent-receipt']) {
+    const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    const faq = page.split('Can I reuse details or suggest a feature?').pop().split('</details>')[0];
+    assert.match(faq, /public/i);
+    assert.match(faq, /Do not include/i);
+    const link = faq.match(/<a [^>]*>/)[0];
+    assert.ok(link.includes('href="https://github.com/GuoXiaoWeiY/proofletter/issues"'));
+    assert.ok(link.includes('rel="noopener noreferrer"'));
+    assert.ok(link.includes('data-event="feedback_click"'));
+    assert.ok(link.includes('data-tool="' + tool + '"'));
+  }
+});
