@@ -23,12 +23,12 @@ test('formatter copies completed messages and handles unavailable clipboard', as
   const start = page.indexOf("  $('copyBodyBtn').addEventListener");
   const source = page.slice(start, page.indexOf('  function validate(){', start));
   for (const mode of ['success', 'denied', 'placeholder', 'example']) {
-    let handler, focused = false, selected = false;
+    let handler, range, focused = false, selected = false;
     const writes = [];
     const tracked = [];
     const fields = {
       copyBodyBtn: { addEventListener: (_, fn) => { handler = fn; } },
-      body: { value: mode === 'placeholder' ? 'Dear [name]' : 'Hello HR', focus() { focused = true; }, select() { selected = true; } },
+      body: { value: mode === 'placeholder' ? '  Dear [name]' : 'Hello HR', setSelectionRange(a,b) { range = [a,b]; }, focus() { focused = true; }, select() { selected = true; } },
       msg: {},
     };
     vm.runInNewContext(source, {
@@ -41,12 +41,13 @@ test('formatter copies completed messages and handles unavailable clipboard', as
     assert.equal(focused, mode === 'denied' || mode === 'placeholder');
     assert.deepEqual(tracked, mode === 'success' ? [{ event: 'message_copy', tool: 'document-formatter' }] : mode === 'example' ? [{ event: 'example_message_copy', tool: 'document-formatter' }] : []);
     assert.equal(selected, mode === 'denied');
+    if (mode === 'placeholder') assert.deepEqual(range, [7,13]);
   }
 });
 
 test('formatter blocks unchanged template placeholders only', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
-  const start = page.indexOf('  function validate(){');
+  const start = page.indexOf('  function remainingPlaceholders(');
   const validate = page.slice(start, page.indexOf('  function wrap(', start));
   for (const [body, tokens, expected] of [
     ['For [period]', ['[period]'], false],
@@ -57,7 +58,7 @@ test('formatter blocks unchanged template placeholders only', () => {
     const result = vm.runInNewContext(validate + 'validate()', {
       usingExample: false, templatePlaceholders: tokens,
       values: () => ({ title: 'Statement', senderName: 'Example', recipientName: 'Recipient', docDate: '2026-12-17', body }),
-      $: id => ({ checked: true, focus: () => focused.push(id) }),
+      $: id => ({ value: body, checked: true, focus: () => focused.push(id), setSelectionRange() {} }),
     });
     assert.equal(result, expected);
     assert.deepEqual(focused, expected ? [] : ['body']);
@@ -270,14 +271,14 @@ test('document formatter preserves only approved HR guide sources', () => {
       assert.ok(elements.body.value.includes('If the instructions below ask for compensation'));
       const template = elements.body.value;
       const placeholders = template.match(/\[[^\[\]\r\n]+\]/g);
-      const validate = page.slice(page.indexOf('  function validate(){'), page.indexOf('  function wrap('));
+      const validate = page.slice(page.indexOf('  function remainingPlaceholders('), page.indexOf('  function wrap('));
       for (const remaining of [...placeholders, null]) {
         const body = template.replace(/\[[^\[\]\r\n]+\]/g, token => token === remaining ? token : 'Example detail');
         const focused = [];
         const valid = vm.runInNewContext(validate + 'validate()', {
           usingExample: false, templatePlaceholders: placeholders,
           values: () => ({ title, senderName: 'Example', recipientName: 'HR', docDate: '2026-12-17', body }),
-          $: id => ({ checked: true, focus: () => focused.push(id) }),
+          $: id => ({ value: body, checked: true, focus: () => focused.push(id), setSelectionRange() {} }),
         });
         assert.equal(valid, remaining === null);
         assert.deepEqual(focused, remaining === null ? [] : ['body']);
@@ -519,3 +520,30 @@ for (const tool of ['rent-receipt', 'payment-receipt']) {
     }
   });
 }
+
+test('formatter guides users through remaining template fields in message order', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter', 'index.html'), 'utf8');
+  assert.match(page, /id="nextPlaceholder"[^>]*hidden/);
+  const script = page.split('<script>').find(s => s.includes('function onDocumentEdit')).split('</script>')[0];
+  const fields = {};
+  const document = { getElementById(id) {
+    return fields[id] ||= { value: '', addEventListener(event, fn) { this[event] = fn; },
+      focus() {}, setSelectionRange(a,b) { this.selected = this.value.slice(a,b); } };
+  }};
+  const window = { location: { search: '?template=hr-request&source=employment-verification-letter-for-apartment' } };
+  vm.runInNewContext(script, {document, window, URLSearchParams});
+  const {nextPlaceholder: button, body} = fields;
+  assert.ok(button.textContent.includes('3 left'));
+  body.value = '  [list the requested employment details] and [property manager or landlord] [notes]';
+  for (const [count, token] of [[2,'[list the requested employment details]'],[1,'[property manager or landlord]'],[0,null]]) {
+    body.input({isTrusted:true});
+    assert.equal(button.hidden, count === 0);
+    if (!count) break;
+    assert.ok(button.textContent.includes(String(count)));
+    button.click();
+    assert.equal(body.selected, token);
+    body.value = body.value.replace(token, 'Done');
+  }
+  fields.clearBtn.click();
+  assert.equal(button.hidden, true);
+});
