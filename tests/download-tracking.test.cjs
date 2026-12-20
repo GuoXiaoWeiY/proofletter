@@ -514,7 +514,7 @@ test('payslip preview hides invalid totals and restores them after correction', 
   const nodes = {};
   let invalid = true;
   const $ = id => nodes[id] ||= {style:{}, querySelector: selector => invalid && id === 'deductionRows' && selector === '.amt:invalid'};
-  const context = vm.createContext({$, usingExample:false, values:()=>({}), totals:()=>({earnings:100,deductions:invalid?-20:20,net:invalid?120:80}),
+  const context = vm.createContext({$, window:{}, needsBrowserFonts:()=>false, usingExample:false, values:()=>({}), totals:()=>({earnings:100,deductions:invalid?-20:20,net:invalid?120:80}),
     readableDate: String, fmt: String, wordsFor: String, fillTable(){}, earnings:[], deductions:[]});
   vm.runInContext(source + ';paint()', context);
   assert.equal($('earningsTotal').textContent, '100');
@@ -730,3 +730,28 @@ test('formatter protects unsupported names and symbols without counting print as
   fields.dlBtn.click();
   assert.equal(builds,1);
 });
+
+for (const tool of ['payslip','payment-receipt','rent-receipt']) {
+  test(tool + ' keeps the complete amount in words and detects unsupported text', () => {
+    const page = fs.readFileSync(path.join(__dirname, '..', tool, 'index.html'), 'utf8');
+    const script = page.split('<script>').find(s => s.includes('function buildPDF'));
+    const code = script.slice(script.indexOf('  var IDS'),script.indexOf('  function safeName'));
+    const {jsPDF} = require('../assets/jspdf.umd.min.js');
+    const fields = {}, $ = id => fields[id] ||= {value:''};
+    const ctx = vm.createContext({$,window:{jspdf:{jsPDF}},document:{getElementById:$}});
+    vm.runInContext(code,ctx);
+    $('currency').value='INR';
+    $('amount').value='987654321.67';
+    if(tool==='payslip') ctx.earnings.push({desc:'Salary',amount:$('amount').value});
+    const pdf = ctx.buildPDF().output();
+    assert.match(pdf,/Rs\. 987,654,321\.67/);
+    assert.ok(pdf.includes('67/100'));
+    assert.equal(ctx.needsBrowserFonts(ctx.values()),false);
+    $(tool==='payslip'?'employee':tool==='payment-receipt'?'payer':'tenant').value='张伟';
+    assert.equal(ctx.needsBrowserFonts(ctx.values()),true);
+    if(tool==='payslip'){
+      ctx.deductions.push({desc:'扣款',amount:'10'});
+      assert.equal(ctx.needsBrowserFonts({}),true);
+    }
+  });
+}

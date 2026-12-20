@@ -110,7 +110,7 @@
   .msg{font-size:13px;color:#b42318;min-height:20px;margin-top:8px}
   .preview-panel h2{display:flex;justify-content:space-between;align-items:center}
   .preview-panel .hint{margin-bottom:14px}
-  .paper{background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:32px 34px 26px;min-height:640px;color:#16202e}
+  .paper{overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:32px 34px 26px;min-height:640px;color:#16202e}
   .p-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;border-bottom:2px solid #16202e;padding-bottom:10px}
   .p-top .co{font-size:14px;font-weight:800}
   .p-top .co small{display:block;font-size:10px;font-weight:500;color:#6b7688;margin-top:2px}
@@ -239,6 +239,7 @@
         <span>I confirm this payslip records wages actually paid for the period shown.</span>
       </label>
 
+      <p class="hint" id="pdfFontHint" role="status" hidden>Some characters need your browser’s fonts. Choose “Save as PDF” in the print dialog and check the preview before saving.</p>
       <div class="btns">
         <button class="btn-primary" id="dlBtn" disabled>Loading PDF…</button>
         <button class="btn-secondary" id="printBtn">Print</button>
@@ -347,6 +348,10 @@
   function updatePdfButton(){
     var ready = window.jspdf && typeof window.jspdf.jsPDF === 'function';
     $('dlBtn').disabled = !ready;
+    if(ready && !$('pdfFontHint').hidden){
+      $('dlBtn').textContent = 'Save as PDF via Print';
+      return;
+    }
     $('dlBtn').textContent = ready ? 'Download PDF' : 'PDF unavailable — Use Print';
   }
   $('pdfLibrary').addEventListener('load', updatePdfButton);
@@ -496,9 +501,18 @@
     var t2 = document.createElement('td'); t2.className = 'r'; t2.textContent = fmt(sumRows(arr), false);
     tot.appendChild(t1); tot.appendChild(t2); body.appendChild(tot);
   }
+  // The built-in Helvetica font uses WinAnsi encoding.
+  function needsBrowserFonts(v){
+    var text = IDS.map(function(id){ return v[id]; });
+    return text.concat(earnings.concat(deductions).map(function(row){ return row.desc; })).some(function(value){
+      return /[^\t\r\n\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/.test(value);
+    });
+  }
   function paint(){
     $('exampleNotice').hidden = !usingExample;
     var v = values(), t = totals();
+    $('pdfFontHint').hidden = !needsBrowserFonts(v);
+    if(window.jspdf) updatePdfButton();
     $('pEmployer').textContent = v.employer || '—';
     $('pEmployerAddr').textContent = v.employerAddr || '';
     $('pEmployee').textContent = v.employee || '—';
@@ -636,13 +650,13 @@
     drawTable(doc, 'DEDUCTIONS', deductions, M + colW + 12, 78, colW);
 
     var netY = 166;
-    doc.setFillColor(22,32,46); doc.rect(M, netY, CW, 24, 'F');
+    doc.setFillColor(22,32,46); doc.rect(M, netY, CW, 37, 'F');
     doc.setTextColor(184,194,210); doc.setFont('helvetica','bold'); doc.setFontSize(8);
     doc.text('NET PAY', M+6, netY+9);
     doc.setTextColor(255,255,255); doc.setFontSize(18);
     doc.text(fmt(t.net, true), M+6, netY+19);
     doc.setTextColor(201,210,224); doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text(doc.splitTextToSize(wordsFor(t.net), CW/2)[0], M+CW/2, netY+19, {align:'right'});
+    doc.text(doc.splitTextToSize(wordsFor(t.net), CW-12), M+6, netY+25);
 
     doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
     doc.line(M, 215, M+70, 215);
@@ -679,6 +693,11 @@
       return;
     }
     try{
+      if(needsBrowserFonts(values())){
+        paint();
+        window.print();
+        return;
+      }
       var doc = buildPDF();
       if(!doc) return;
       doc.save('payslip-' + safeName(values().employee) + '.pdf');

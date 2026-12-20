@@ -99,7 +99,7 @@
   .msg{font-size:13px;color:#b42318;min-height:20px;margin-top:8px}
   .preview-panel h2{display:flex;justify-content:space-between;align-items:center}
   .preview-panel .hint{margin-bottom:14px}
-  .paper{background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:36px 38px 30px;min-height:640px;color:#16202e}
+  .paper{overflow-wrap:anywhere;background:#fff;border:1px solid #d9dee6;box-shadow:0 6px 24px rgba(26,35,50,.07);border-radius:4px;padding:36px 38px 30px;min-height:640px;color:#16202e}
   .p-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #16202e;padding-bottom:10px}
   .p-brand{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#6b7688}
   .p-title{font-size:27px;font-weight:800;letter-spacing:-.5px;margin:18px 0 6px}
@@ -218,6 +218,7 @@
         <span>I confirm these details record an actual payment made on the date shown.</span>
       </label>
 
+      <p class="hint" id="pdfFontHint" role="status" hidden>Some characters need your browser’s fonts. Choose “Save as PDF” in the print dialog and check the preview before saving.</p>
       <div class="btns">
         <button class="btn-primary" id="dlBtn" disabled>Loading PDF…</button>
         <button class="btn-secondary" id="printBtn">Print</button>
@@ -351,6 +352,10 @@
   function updatePdfButton(){
     var ready = window.jspdf && typeof window.jspdf.jsPDF === 'function';
     $('dlBtn').disabled = !ready;
+    if(ready && !$('pdfFontHint').hidden){
+      $('dlBtn').textContent = 'Save as PDF via Print';
+      return;
+    }
     $('dlBtn').textContent = ready ? 'Download PDF' : 'PDF unavailable — Use Print';
   }
   $('pdfLibrary').addEventListener('load', updatePdfButton);
@@ -425,10 +430,18 @@
     IDS.forEach(function(id){ o[id] = ($(id).value || '').trim(); });
     return o;
   }
+  // The built-in Helvetica font uses WinAnsi encoding.
+  function needsBrowserFonts(v){
+    return IDS.some(function(id){
+      return /[^\t\r\n\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/.test(v[id]);
+    });
+  }
   function paint(){
     $('repeatOffer').hidden = true;
     $('exampleNotice').hidden = !usingExample;
     var v = values(), a = amountValues();
+    $('pdfFontHint').hidden = !needsBrowserFonts(v);
+    if(window.jspdf) updatePdfButton();
     $('pNo').textContent = v.receiptNo || '—';
     $('pReceipt').textContent = v.receiptNo || '—';
     $('pDate').textContent = readableDate(v.paidDate);
@@ -538,7 +551,7 @@
     doc.text(de.slice(0,2), M, y+7);
 
     doc.setFillColor(244,247,251);
-    doc.rect(M, 147, CW, 26, 'F');
+    doc.rect(M, 147, CW, 35, 'F');
     doc.setDrawColor(29,78,216); doc.setLineWidth(1.2); doc.line(M, 147, M, 173);
     doc.setTextColor.apply(doc, GREY);
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
@@ -547,7 +560,7 @@
     doc.setFont('helvetica','bold'); doc.setFontSize(19);
     doc.text(a.pdfFigure, M+6, 165);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, [74,85,102]);
-    doc.text(doc.splitTextToSize(a.words, CW-12)[0], M+6, 170.5);
+    doc.text(doc.splitTextToSize(a.words, CW-12), M+6, 170.5);
 
     var yy = 185;
     doc.setFontSize(10); doc.setTextColor.apply(doc, INK);
@@ -586,6 +599,11 @@
       return;
     }
     try{
+      if(needsBrowserFonts(values())){
+        paint();
+        window.print();
+        return;
+      }
       var doc = buildPDF();
       if(!doc) return;
       doc.save('payment-receipt-' + safeName(values().receiptNo) + '.pdf');
