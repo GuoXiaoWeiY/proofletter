@@ -762,3 +762,12 @@ for (const tool of ['payslip','payment-receipt','rent-receipt']) {
     }
   });
 }
+
+test('homepage shows a fictional employer pay example next to the full template', () => {
+  const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const card = home.split('<h3>Proof of income letter sample</h3>')[1]?.split('</div>')[0];
+  assert.ok(card);
+  assert.match(card, /Fictional example/);
+  assert.match(card, /gross base pay.*every two weeks/);
+  assert.match(card, /href="\/employment-verification-letter-template" data-event="guide_click"/);
+});
