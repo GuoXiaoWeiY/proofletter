@@ -94,7 +94,7 @@ test('homepage proof-of-income search snippet matches its destinations', () => {
   assert.ok(page.includes('what employers can verify for proof-of-income letters and how to request one'));
   assert.ok(page.includes('<h1>Proof of Income Letter from an Employer<br><em>Guides &amp; Free Document Tools</em></h1>'));
   assert.ok(page.includes('<h3>Document Formatter</h3>'));
-  assert.ok(page.slice(page.indexOf('<h1>'), page.indexOf('<div class="badges">')).includes('<a href="/document-formatter/?template=hr-request&amp;source=homepage" data-event="cta_click" data-tool="document-formatter">Draft an email to HR</a>'));
+  assert.ok(page.slice(page.indexOf('<h1>'), page.indexOf('<div class="badges">')).includes('<a class="hero-cta" href="/document-formatter/?template=hr-request&amp;source=homepage" data-event="cta_click" data-tool="document-formatter">Draft an email to HR →</a>'));
   assert.ok(page.includes('<meta property="og:description" content="Learn what an employer proof of income letter includes'));
   assert.ok(page.includes('<meta name="twitter:description" content="Learn what an employer proof of income letter includes'));
   assert.ok(page.includes('href="/employment-verification-letter-template"'));
