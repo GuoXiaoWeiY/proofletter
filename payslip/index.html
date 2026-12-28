@@ -176,6 +176,9 @@
     .fld.two>div>label{font-size:14px}
     .confirm{font-size:14px}
   }
+  .hero-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;padding:11px 18px;border-radius:8px;background:var(--brand);color:#fff;text-decoration:none;font-size:15px;font-weight:700}
+  .hero-cta:hover{background:var(--brand-dark)}
+  #pay-details{scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -199,6 +202,7 @@
       <span class="badge">✓ Nothing uploaded</span>
       <span class="badge">✓ Automatic net pay</span>
     </div>
+    <a class="hero-cta" href="#pay-details" data-event="cta_click" data-tool="payslip">Start a payslip</a>
   </div>
 
   <div class="notice">
@@ -212,7 +216,7 @@
 
   <div class="tool-grid">
     <section class="panel form-panel">
-      <h2>Payslip details</h2>
+      <h2 id="pay-details" tabindex="-1">Payslip details</h2>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
       <label class="fld"><span>Employer / company name</span><input id="employer" placeholder="Bright Studio Ltd" maxlength="80"></label>
@@ -696,6 +700,7 @@
   }
   function safeName(s){ return (s || 'payslip').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'payslip'; }
 
+  var countedPdfSave = false;
   var startedEditing = false;
   function trackEdit(event){
     if(!event.isTrusted || startedEditing || usingExample || !window.ipTrack) return;
@@ -732,6 +737,11 @@
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
     }
+    // A user-edited PDF reached save(). The browser cannot confirm a disk write.
+    if(arguments[0] && arguments[0].isTrusted && !usingExample && startedEditing && !countedPdfSave && window.ipTrack){
+      countedPdfSave = true;
+      try{ window.ipTrack({event:'pdf_save_initiated',tool:'payslip'}); }catch(e){}
+    }
     try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'payslip'}); }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
@@ -754,7 +764,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='tool_edit_start'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='tool_edit_start'||detail.event==='pdf_save_initiated'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});

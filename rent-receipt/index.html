@@ -646,6 +646,7 @@
   }
   function safeName(s){ return (s || 'rent-receipt').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'rent-receipt'; }
 
+  var countedPdfSave = false;
   var startedEditing = false;
   function onReceiptEdit(event){
     paint();
@@ -678,6 +679,11 @@
       $('msg').style.color = '#b42318';
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
+    }
+    // A user-edited PDF reached save(). The browser cannot confirm a disk write.
+    if(arguments[0] && arguments[0].isTrusted && !usingExample && startedEditing && !countedPdfSave && window.ipTrack){
+      countedPdfSave = true;
+      try{ window.ipTrack({event:'pdf_save_initiated',tool:'rent-receipt'}); }catch(e){}
     }
     try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'rent-receipt'}); }catch(e){}
   });
@@ -712,7 +718,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='receipt_restart'||detail.event==='tool_edit_start'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='receipt_restart'||detail.event==='tool_edit_start'||detail.event==='pdf_save_initiated'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});

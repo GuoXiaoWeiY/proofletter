@@ -154,6 +154,9 @@
     .fld.two>div>label{font-size:14px}
     .confirm{font-size:14px}
   }
+  .hero-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;padding:11px 18px;border-radius:8px;background:var(--brand);color:#fff;text-decoration:none;font-size:15px;font-weight:700}
+  .hero-cta:hover{background:var(--brand-dark)}
+  #receipt-details{scroll-margin-top:80px}
 </style>
 </head>
 <body>
@@ -177,6 +180,7 @@
       <span class="badge">✓ Nothing uploaded</span>
       <span class="badge">✓ A4 (prints cleanly on US Letter)</span>
     </div>
+    <a class="hero-cta" href="#receipt-details" data-event="cta_click" data-tool="payment-receipt">Start a payment receipt</a>
   </div>
 
   <div class="notice">
@@ -190,7 +194,7 @@
 
   <div class="tool-grid">
     <section class="panel form-panel">
-      <h2>Receipt details</h2>
+      <h2 id="receipt-details" tabindex="-1">Receipt details</h2>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
       <div class="fld two">
@@ -604,6 +608,7 @@
   }
   function safeName(s){ return (s || 'payment-receipt').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'payment-receipt'; }
 
+  var countedPdfSave = false;
   var startedEditing = false;
   function onReceiptEdit(event){
     paint();
@@ -636,6 +641,11 @@
       $('msg').style.color = '#b42318';
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
+    }
+    // A user-edited PDF reached save(). The browser cannot confirm a disk write.
+    if(arguments[0] && arguments[0].isTrusted && !usingExample && startedEditing && !countedPdfSave && window.ipTrack){
+      countedPdfSave = true;
+      try{ window.ipTrack({event:'pdf_save_initiated',tool:'payment-receipt'}); }catch(e){}
     }
     try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'payment-receipt'}); }catch(e){}
   });
@@ -670,7 +680,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='receipt_restart'||detail.event==='tool_edit_start'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='receipt_restart'||detail.event==='tool_edit_start'||detail.event==='pdf_save_initiated'||detail.event==='download_click'||detail.event==='download_validation_failed')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});
@@ -683,6 +693,10 @@
   if(['rent-receipt','payment-receipt','payslip','document-formatter'].indexOf(tool)!==-1){
     var allowedSources=['employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter'];
     var sourcePage=allowedSources.indexOf(window.incomeproofSourcePage||'')!==-1?window.incomeproofSourcePage:'';
+    if(!sourcePage){
+      var requestedSource=new URLSearchParams(location.search).get('source');
+      if(allowedSources.indexOf(requestedSource)!==-1)sourcePage=requestedSource;
+    }
     if(!sourcePage){
       try{
         var referrer=new URL(document.referrer);
