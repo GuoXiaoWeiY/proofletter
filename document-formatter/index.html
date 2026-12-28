@@ -129,6 +129,16 @@
   footer .links a{color:var(--muted);margin-right:18px;text-decoration:none}
   footer .links a:hover{color:var(--brand)}
   .disclaimer{margin-top:10px;font-size:12px;color:#8891a0}
+  @media screen and (max-width:940px){
+    .tool-grid{grid-template-columns:minmax(0,1fr)}
+    .panel{min-width:0;overflow-wrap:anywhere}
+    .p-signline{max-width:100%}
+  }
+  @media screen and (max-width:540px){
+    .panel,.paper{padding:16px}
+    .fld input,.fld select,.fld textarea{font-size:16px;min-height:44px}
+    .btn-primary{min-width:0;flex-basis:100%}
+  }
   @media print{
     header,.crumb,.hero,.notice,.adslot,.form-panel,.preview-panel>h2,.preview-panel>.hint,.faq,.tips,footer,.no-print{display:none!important}
     body{background:#fff}
@@ -427,6 +437,10 @@
     $('subject').value = 'Employment verification letter';
     $('body').value = 'Dear Human Resources,\n\nI am writing to request an employment verification letter for [purpose]. Please let me know what information or documentation you need from me.\n\nThank you for your help.';
     $('closing').value = 'Kind regards';
+    if(source === 'homepage'){
+      $('subject').value = 'Request for proof of income letter';
+      $('body').value = 'Dear Human Resources,\n\nCould you please provide a signed proof of income letter for [purpose]? The recipient needs [required job and pay details]. Please let me know if you need my written consent.\n\nI would appreciate receiving the letter by [deadline]. Thank you for your help.';
+    }
     if(source === 'how-to-write-employment-verification-letter'){
       $('subject').value = 'Employment verification letter request';
       $('body').value = "Hi [HR team],\n\nCould you issue a letter confirming my job title, employment status, and start date at [Company]? [Recipient] needs it by [date] for [purpose].\n\nPlease send the letter as requested below.\n[delivery instructions]\n\nLet me know if I need to submit a form or give written consent.\n\nThank you for your help.";
@@ -614,6 +628,7 @@
   }
   function safeName(s){ return (s || 'document').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'document'; }
 
+  var countedPdfSave = false;
   var startedEditing = false;
   function onDocumentEdit(event){
     paint();
@@ -646,6 +661,10 @@
       $('msg').textContent = 'Download failed — please use Print and choose Save as PDF.';
       return;
     }
+    if(arguments[0] && arguments[0].isTrusted && !usingExample && startedEditing && !countedPdfSave && window.ipTrack){
+      countedPdfSave = true;
+      try{ window.ipTrack({event:'pdf_save_initiated',tool:'document-formatter'}); }catch(e){}
+    }
     try{ if(window.ipTrack)window.ipTrack({event:usingExample ? 'example_download' : 'download_click',tool:'document-formatter'}); }catch(e){}
   });
   $('printBtn').addEventListener('click', function(){ if(validate()) window.print(); });
@@ -655,6 +674,11 @@
   else if(params.get('template') === 'visa-request') setVisaRequest();
   else if(params.get('template') === 'self-employment-statement') setSelfEmploymentStatement();
   else if(params.get('source') === 'how-to-write-employment-verification-letter') window.incomeproofSourcePage = 'how-to-write-employment-verification-letter';
+  if(params.get('template') === 'hr-request' && params.get('source') === 'homepage'){
+    document.querySelector('.hero h1').textContent = 'Request a proof of income letter from HR';
+    document.querySelector('.hero .sub').textContent = 'Replace the three bracketed prompts below. Copy the message into an email or save your request as a PDF. Your employer issues the signed letter.';
+    document.querySelector('.form-panel .hint').textContent = 'Enter your name, then edit the message. Replace [purpose], [required job and pay details] and [deadline] before saving.';
+  }
   templatePlaceholders = $('body').value.match(/\[[^\[\]\r\n]+\]/g) || [];
   updatePlaceholderButton();
 })();
@@ -674,7 +698,7 @@
   }
   function emit(detail){
     detail.page=location.pathname;
-    if((detail.event==='download_click'||detail.event==='download_validation_failed'||detail.event==='tool_edit_start'||detail.event==='message_copy'||detail.event==='example_message_copy')&&sourcePage)detail.source_page=sourcePage;
+    if((detail.event==='pdf_save_initiated'||detail.event==='download_click'||detail.event==='download_validation_failed'||detail.event==='tool_edit_start'||detail.event==='message_copy'||detail.event==='example_message_copy')&&sourcePage)detail.source_page=sourcePage;
     detail.tool=detail.tool||currentTool();
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({event:detail.event,page_path:detail.page,tool_name:detail.tool,link_label:detail.label||'',source_page:detail.source_page||''});

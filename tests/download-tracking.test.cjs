@@ -88,15 +88,15 @@ test('self-employment guide opens an editable statement without confirming it', 
 
 test('homepage proof-of-income search snippet matches its destinations', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.ok(page.includes('<title>Proof of Income Letter from Employer: Guide &amp; Sample | IncomeProof</title>'));
-  assert.ok(page.includes('<meta name="description" content="Learn what an employer proof of income letter includes, review a sample, and request one from HR. Includes self-employed guidance and free receipt tools.">'));
+  assert.ok(page.includes('<title>Proof of Income Letter: Sample &amp; HR Request Template | IncomeProof</title>'));
+  assert.ok(page.includes('<meta name="description" content="See a proof of income letter from an employer, check which pay details to request, and draft a free email to HR. Copy your request or save it as a PDF.">'));
   assert.ok(page.includes('"@type":"WebSite","name":"IncomeProof"'));
   assert.ok(page.includes('what employers can verify for proof-of-income letters and how to request one'));
-  assert.ok(page.includes('<h1>Proof of Income Letter from an Employer<br><em>Guides &amp; Free Document Tools</em></h1>'));
+  assert.ok(page.includes('<h1>Proof of Income Letter<br><em>Sample and HR Request Template</em></h1>'));
   assert.ok(page.includes('<h3>Document Formatter</h3>'));
   assert.ok(page.slice(page.indexOf('<h1>'), page.indexOf('<div class="badges">')).includes('<a class="hero-cta" href="/document-formatter/?template=hr-request&amp;source=homepage" data-event="cta_click" data-tool="document-formatter">Draft an email to HR →</a>'));
-  assert.ok(page.includes('<meta property="og:description" content="Learn what an employer proof of income letter includes'));
-  assert.ok(page.includes('<meta name="twitter:description" content="Learn what an employer proof of income letter includes'));
+  assert.ok(page.includes('<meta property="og:description" content="See a proof of income letter from an employer, check which pay details to request, and draft a free email to HR. Copy your request or save it as a PDF.'));
+  assert.ok(page.includes('<meta name="twitter:description" content="See a proof of income letter from an employer, check which pay details to request, and draft a free email to HR. Copy your request or save it as a PDF.'));
   assert.ok(page.includes('href="/employment-verification-letter-template"'));
   assert.ok(page.includes('href="/self-employed-employment-verification-letter"'));
   assert.ok(page.includes('must be issued and signed by the actual employer'));
@@ -280,6 +280,7 @@ test('document formatter preserves only approved HR guide sources', () => {
       isoToday: () => '2026-12-16', paint() {},
     });
     assert.equal(window.incomeproofSourcePage, allowed.includes(requested) ? requested : '');
+    if(requested==='homepage') assert.match(elements.body.value,/signed proof of income letter.*\[purpose\].*\[required job and pay details\][\s\S]*\[deadline\]/);
     const salary = requested === 'salary-verification-letter';
     const apartment = requested === 'employment-verification-letter-for-apartment';
     const title = salary ? 'Request for salary verification letter' : apartment ? 'Request for employment verification for a rental application' : 'Request for employment verification letter';
@@ -765,9 +766,30 @@ for (const tool of ['payslip','payment-receipt','rent-receipt']) {
 
 test('homepage shows a fictional employer pay example next to the full template', () => {
   const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const card = home.split('<h3>Proof of income letter sample</h3>')[1]?.split('</div>')[0];
+  const card = home.split('<h2 id="sample-heading">Proof of income letter sample</h2>')[1]?.split('</section>')[0];
   assert.ok(card);
+  assert.ok(home.indexOf('id="letter-sample"') < home.indexOf('id="income-guides"'));
   assert.match(card, /Fictional example/);
   assert.match(card, /gross base pay.*every two weeks/);
   assert.match(card, /href="\/employment-verification-letter-template" data-event="guide_click"/);
+});
+
+
+test('edited HR request emits one save initiation only after trusted PDF handoff', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'document-formatter/index.html'), 'utf8');
+  const handler = page.match(/\$\('dlBtn'\)\.addEventListener\('click', (function\(\)\{[\s\S]*?\r?\n  \})\);/)[1];
+  for(const mode of ['edited','sample','synthetic','unedited','invalid','failed','print']){
+    const events = [];
+    const context = {
+      usingExample:mode==='sample', startedEditing:mode!=='unedited', countedPdfSave:false,
+      validate:()=>mode!=='invalid', needsBrowserFonts:()=>mode==='print',
+      paint(){}, setTimeout(){}, $:()=>({style:{}}), values:()=>({}), safeName:()=>'',
+      buildPDF:()=>({save(){if(mode==='failed')throw Error('unavailable')}}),
+      window:{print(){},ipTrack:e=>events.push({...e})}
+    };
+    const click=vm.runInNewContext('('+handler+')',context);
+    click({isTrusted:mode!=='synthetic'});
+    click({isTrusted:mode!=='synthetic'});
+    assert.deepEqual(events.filter(e=>e.event==='pdf_save_initiated'),mode==='edited'?[{event:'pdf_save_initiated',tool:'document-formatter'}]:[],mode);
+  }
 });
