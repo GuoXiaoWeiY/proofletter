@@ -469,11 +469,20 @@
   }
   function setSelfEmploymentStatement(){
     var source = params.get('source');
-    if(source === 'homepage' || source === 'self-employed-employment-verification-letter') window.incomeproofSourcePage = source;
+    var rental = source === '1099-freelance-income-verification-letter-for-landlord';
+    var gig = source === 'uber-doordash-proof-of-income-letter';
+    if(rental || gig || source === 'homepage' || source === 'self-employed-employment-verification-letter') window.incomeproofSourcePage = source;
     $('docType').value = 'Formal letter';
     $('title').value = 'Self-employment statement';
     $('subject').value = 'Self-employment and income';
     $('body').value = 'To whom it may concern,\n\nI, [your name], work as [role] and have been self-employed since [date]. I provide [brief description of your work].\n\nFor [start date to end date], my [gross business revenue or net income] was [amount and currency], based on [supporting records].\n\nPlease contact me if you need clarification.';
+    if(rental || gig){
+      $('title').value = rental ? 'Rental application cover letter' : 'Gig income statement';
+      $('subject').value = rental ? 'Rental application and supporting income records' : 'Platform earnings and expenses';
+      $('body').value = rental
+        ? 'Dear [property manager],\n\nI am applying to rent [property address]. I work independently as [occupation]. My client payments vary because [reason for variation].\n\nFrom [start date] through [end date], my [gross revenue or net income] was [amount and currency]. I have included [supporting records] for your review.\n\nPlease contact me if you need further information.'
+        : 'Dear [recipient],\n\nI provide [type of service] through [platform names]. From [start date] through [end date], my gross earnings were [gross amount]. Business expenses were [expenses], leaving [net amount] before taxes.\n\nI have included [supporting records] for this period. Please contact me if you have any questions.';
+    }
     paint();
   }
   var templatePlaceholders = [];
@@ -709,7 +718,7 @@
   window.ipTrack=emit;
   var tool=currentTool();
   if(['rent-receipt','payment-receipt','payslip','document-formatter'].indexOf(tool)!==-1){
-    var allowedSources=['homepage','employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter'];
+    var allowedSources=['homepage','employment-verification-letter-template','employment-verification-letter-for-apartment','employment-verification-letter-for-visa','employment-verification-letter-for-loan','salary-verification-letter','how-to-write-employment-verification-letter','what-is-proof-of-employment-letter','self-employed-employment-verification-letter','1099-freelance-income-verification-letter-for-landlord','uber-doordash-proof-of-income-letter'];
     var sourcePage=allowedSources.indexOf(window.incomeproofSourcePage||'')!==-1?window.incomeproofSourcePage:'';
     if(!sourcePage){
       try{
