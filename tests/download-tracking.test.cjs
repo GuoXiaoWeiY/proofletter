@@ -76,9 +76,10 @@ test('self-employment guide opens an editable statement without confirming it', 
     const fields = { confirmReal: { checked: true } };
     const window = { location: { search: '?template=self-employment-statement&source=' + source } };
     vm.runInNewContext(template + setup, {
-      window, URLSearchParams, paint() {}, clearAll() { fields.confirmReal.checked = false; },
+      window, URLSearchParams, isoToday: () => '2027-01-01', paint() {}, clearAll() { fields.confirmReal.checked = false; },
       $: id => fields[id] || (fields[id] = { addEventListener() {} }),
     });
+    assert.equal(fields.docDate.value, '2027-01-01');
     if (source === 'uber-doordash-proof-of-income-letter' || source === '1099-freelance-income-verification-letter-for-landlord') {
       assert.equal(window.incomeproofSourcePage,source);
       assert.ok(fields.body.value.includes(source.startsWith('1099') ? '[property address]' : '[platform names]'));

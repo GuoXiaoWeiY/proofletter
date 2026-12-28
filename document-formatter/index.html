@@ -468,6 +468,7 @@
     paint();
   }
   function setSelfEmploymentStatement(){
+    $('docDate').value = isoToday();
     var source = params.get('source');
     var rental = source === '1099-freelance-income-verification-letter-for-landlord';
     var gig = source === 'uber-doordash-proof-of-income-letter';
