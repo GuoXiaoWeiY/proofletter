@@ -9,7 +9,7 @@ const localHosts = new Set(['incomeproof.co', 'www.incomeproof.co', 'incomeproof
 function htmlFiles(directory = root) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) return htmlFiles(fullPath);
+    if (entry.isDirectory()) return entry.name === '.git' ? [] : htmlFiles(fullPath);
     return entry.isFile() && entry.name.toLowerCase().endsWith('.html') ? [fullPath] : [];
   });
 }
@@ -192,4 +192,10 @@ test('rent receipt hero provides a tracked shortcut to the form', () => {
   const html = fs.readFileSync(path.join(root, 'rent-receipt', 'index.html'), 'utf8');
   assert.match(html, /<a class="hero-cta" href="#receipt-details" data-event="cta_click" data-tool="rent-receipt">Start a rent receipt<\/a>/);
   assert.match(html, /<h2 id="receipt-details" tabindex="-1">Receipt details<\/h2>/);
+});
+
+test('Cloudflare Pages is the sole source of the Web Analytics beacon', () => {
+  for (const file of htmlFiles()) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /<script\b[^>]*static\.cloudflareinsights\.com\/beacon\.min\.js/i, path.relative(root, file));
+  }
 });

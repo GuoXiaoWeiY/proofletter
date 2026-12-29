@@ -70,7 +70,7 @@ test('self-employment guide opens an editable statement without confirming it', 
   const guide = fs.readFileSync(path.join(root, 'self-employed-employment-verification-letter.html'), 'utf8');
   const tool = fs.readFileSync(path.join(root, 'document-formatter', 'index.html'), 'utf8');
   assert.ok(guide.includes('?template=self-employment-statement&amp;source=self-employed-employment-verification-letter'));
-  const setup = tool.slice(tool.lastIndexOf('  clearAll();'), tool.lastIndexOf('})();', tool.indexOf('<!-- Cloudflare Pages Analytics')));
+  const setup = tool.slice(tool.lastIndexOf('  clearAll();'), tool.indexOf('})();', tool.lastIndexOf('  clearAll();')));
   const template = tool.slice(tool.indexOf('  function setSelfEmploymentStatement(){'), tool.indexOf('  function validate(){'));
   for (const source of ['self-employed-employment-verification-letter', 'homepage', 'uber-doordash-proof-of-income-letter', '1099-freelance-income-verification-letter-for-landlord', 'unknown', 'homepage?private=value']) {
     const fields = { confirmReal: { checked: true } };
