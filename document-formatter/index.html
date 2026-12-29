@@ -566,36 +566,35 @@
 
     doc.setTextColor.apply(doc, INK);
     doc.setFont('helvetica','bold'); doc.setFontSize(14);
-    doc.text(doc.splitTextToSize(v.title || '—', CW)[0], M, 34);
-
-    y = 44;
+    y = 34;
+    function writeField(text, lineHeight, gap){
+      if(!text) return;
+      var lines = doc.splitTextToSize(text, CW);
+      doc.text(lines, M, y);
+      y += lines.length * lineHeight + gap;
+    }
+    writeField(v.title, 6, 4);
     doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
-    doc.text(v.senderName || '—', M, y);
+    writeField(v.senderName, 5, 0);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, BODY);
-    var sc = wrap(doc, v.senderContact, CW, 9);
-    if(sc.length) doc.text(sc.slice(0,3), M, y+5);
-
+    writeField(v.senderContact, 4, 0);
+    y += 6;
     doc.setTextColor.apply(doc, GREY); doc.setFontSize(8.5);
-    doc.text('Date: ' + readableDate(v.docDate), M, y + 5 + Math.min(sc.length,3)*4 + 6);
-
-    y = y + 5 + Math.min(sc.length,3)*4 + 16;
-    doc.setTextColor.apply(doc, GREY);
+    doc.text('Date: ' + readableDate(v.docDate), M, y);
+    y += 10;
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
     doc.text('TO', M, y);
+    y += 6;
     doc.setTextColor.apply(doc, INK);
     doc.setFont('helvetica','bold'); doc.setFontSize(11);
-    doc.text(doc.splitTextToSize(v.recipientName || '—', CW)[0], M, y+6);
+    writeField(v.recipientName, 5, 0);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, BODY);
-    var rc = wrap(doc, v.recipientContact, CW, 9);
-    if(rc.length) doc.text(rc.slice(0,2), M, y+11);
-
-    y = y + 11 + Math.min(rc.length,2)*4 + 10;
+    writeField(v.recipientContact, 4, 0);
+    y += 10;
     if(v.subject){
       doc.setTextColor.apply(doc, INK);
       doc.setFont('helvetica','bold'); doc.setFontSize(10);
-      var sb = wrap(doc, 'Subject: ' + v.subject, CW, 10);
-      doc.text(sb.slice(0,2), M, y);
-      y += sb.slice(0,2).length * 5 + 6;
+      writeField('Subject: ' + v.subject, 5, 6);
     }
 
     doc.setTextColor.apply(doc, BODY);
@@ -612,7 +611,8 @@
     }
 
     y += 8;
-    if(y > 246){ doc.addPage(); y = 22; }
+    var signature = wrap(doc, v.signName || '—', CW, 10.5);
+    if(y + 35 + (signature.length - 1) * 5 > 274){ doc.addPage(); y = 22; }
     doc.setTextColor.apply(doc, INK);
     doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
     doc.text((v.closing || 'Kind regards') + ',', M, y);
@@ -622,7 +622,7 @@
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, GREY);
     doc.text('Sign by hand', M, y+5);
     doc.setTextColor.apply(doc, INK); doc.setFontSize(10.5);
-    doc.text(v.signName || '—', M, y+13);
+    doc.text(signature, M, y+13);
 
     var pages = doc.getNumberOfPages();
     for(var pnum=1; pnum<=pages; pnum++){
@@ -632,7 +632,7 @@
       doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
       doc.text(doc.splitTextToSize('Formatted with IncomeProof. No signature, employment or income document is generated.', CW)[0], M, 283);
       doc.text('incomeproof.co', W-M, 283, {align:'right'});
-      doc.text((usingExample ? 'EXAMPLE  /  ' : '') + 'Page ' + pnum + ' of ' + pages, W/2, 283, {align:'center'});
+      doc.text((usingExample ? 'EXAMPLE  /  ' : '') + 'Page ' + pnum + ' of ' + pages, W/2, 289, {align:'center'});
     }
     return doc;
   }
