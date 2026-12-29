@@ -544,54 +544,47 @@
     doc.text('Date: ' + readableDate(v.paidDate), M, 48);
     doc.text('Receipt no.: ' + (v.receiptNo || '—'), M, 54);
 
-    var y = 68;
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('RECEIVED FROM (PAYER)', M, y);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','bold'); doc.setFontSize(13);
-    doc.text(doc.splitTextToSize(v.payer || '—', CW)[0] || '—', M, y+7);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
-    var pa = lines(doc, v.payerAddr, CW, 9.5);
-    if(pa.length) doc.text(pa.slice(0,2), M, y+14);
+    var y = 66;
+    function label(text){
+      doc.setTextColor.apply(doc, GREY);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8);
+      doc.text(text, M, y);
+      y += 6;
+    }
+    function field(text, size, style){
+      doc.setTextColor.apply(doc, INK);
+      doc.setFont('helvetica',style);
+      var rows = lines(doc, text, CW, size);
+      doc.text(rows, M, y);
+      y += rows.length * doc.getLineHeight() / doc.internal.scaleFactor;
+    }
+    function party(heading, name, address){
+      label(heading);
+      field(name, 12, 'bold');
+      if(address) field(address, 9.5, 'normal');
+      y += 6;
+    }
+    party('RECEIVED FROM (PAYER)', v.payer, v.payerAddr);
+    party('RECEIVED BY (PAYEE)', v.payee, v.payeeAddr);
+    label('PAYMENT FOR / REFERENCE');
+    field(v.purpose, 11, 'normal');
 
-    y = 92;
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('RECEIVED BY (PAYEE)', M, y);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','bold'); doc.setFontSize(11.5);
-    doc.text(doc.splitTextToSize(v.payee || '—', CW)[0] || '—', M, y+7);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
-    var ea = lines(doc, v.payeeAddr, CW, 9.5);
-    if(ea.length) doc.text(ea.slice(0,2), M, y+14);
-
-    y = 122;
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('PAYMENT FOR / REFERENCE', M, y);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','normal'); doc.setFontSize(11);
-    var de = lines(doc, v.purpose, CW, 11);
-    doc.text(de.slice(0,2), M, y+7);
-
+    y = Math.max(140, y + 5);
     doc.setFillColor(244,247,251);
-    doc.rect(M, 147, CW, 35, 'F');
-    doc.setDrawColor(29,78,216); doc.setLineWidth(1.2); doc.line(M, 147, M, 173);
+    doc.rect(M, y, CW, 35, 'F');
+    doc.setDrawColor(29,78,216); doc.setLineWidth(1.2); doc.line(M, y, M, y+35);
     doc.setTextColor.apply(doc, GREY);
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('AMOUNT RECEIVED', M+6, 155);
+    doc.text('AMOUNT RECEIVED', M+6, y+8);
     doc.setTextColor.apply(doc, INK);
     doc.setFont('helvetica','bold'); doc.setFontSize(19);
-    doc.text(a.pdfFigure, M+6, 165);
+    doc.text(a.pdfFigure, M+6, y+18);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, [74,85,102]);
-    doc.text(doc.splitTextToSize(a.words, CW-12), M+6, 170.5);
-
-    var yy = 185;
+    doc.text(doc.splitTextToSize(a.words, CW-12), M+6, y+23.5);
+    y += 43;
     doc.setFontSize(10); doc.setTextColor.apply(doc, INK);
-    doc.text('Paid by: ' + (v.method || '—'), M, yy);
-
-    var sigY = 215;
+    doc.text('Paid by: ' + (v.method || '—'), M, y);
+    var sigY = Math.max(215, y + 17);
     doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
     doc.line(M, sigY, M+70, sigY);
     doc.line(W-M-55, sigY, W-M, sigY);

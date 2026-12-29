@@ -573,63 +573,70 @@
     doc.text('Date: ' + readableDate(v.paidDate), M, 48);
     doc.text('Receipt no.: ' + (v.receiptNo || '—'), M, 54);
 
-    var y = 68;
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('RECEIVED FROM (TENANT)', M, y);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','bold'); doc.setFontSize(13);
-    doc.text(doc.splitTextToSize(v.tenant || '—', CW)[0] || '—', M, y+7);
-
-    y = 92;
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('RECEIVED BY (LANDLORD / PAYEE)', M, y);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','bold'); doc.setFontSize(11.5);
-    doc.text(doc.splitTextToSize(v.landlord || '—', CW)[0] || '—', M, y+7);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
-    var la = lines(doc, v.landlordAddr, CW, 9.5);
-    if(la.length) doc.text(la.slice(0,2), M, y+14);
-
-    y = 122;
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('TOWARDS RENT FOR THE PROPERTY AT', M, y);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','normal'); doc.setFontSize(11);
-    var pa = lines(doc, v.property, CW, 11);
-    doc.text(pa.slice(0,2), M, y+7);
+    var y = 66;
+    function label(text){
+      doc.setTextColor.apply(doc, GREY);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8);
+      doc.text(text, M, y);
+      y += 6;
+    }
+    function field(text, size, style){
+      doc.setTextColor.apply(doc, INK);
+      doc.setFont('helvetica',style);
+      var rows = lines(doc, text, CW, size);
+      doc.text(rows, M, y);
+      y += rows.length * doc.getLineHeight() / doc.internal.scaleFactor;
+    }
+    function party(heading, name, address){
+      label(heading);
+      field(name, 12, 'bold');
+      if(address) field(address, 9.5, 'normal');
+      y += 6;
+    }
+    party('RECEIVED FROM (TENANT)', v.tenant);
+    party('RECEIVED BY (LANDLORD / PAYEE)', v.landlord, v.landlordAddr);
+    label('TOWARDS RENT FOR THE PROPERTY AT');
+    field(v.property, 11, 'normal');
     if(v.periodFrom || v.periodTo){
-      doc.setFontSize(9.5); doc.setTextColor.apply(doc, [74,85,102]);
-      doc.text('Rent period: ' + readableDate(v.periodFrom) + ' to ' + readableDate(v.periodTo), M, y+7 + pa.slice(0,2).length*5 + 4);
+      y += 2;
+      field('Rent period: ' + readableDate(v.periodFrom) + ' to ' + readableDate(v.periodTo), 9.5, 'normal');
     }
 
+    y = Math.max(140, y + 5);
     doc.setFillColor(244,247,251);
-    doc.rect(M, 147, CW, 35, 'F');
-    doc.setDrawColor(29,78,216); doc.setLineWidth(1.2); doc.line(M, 147, M, 173);
+    doc.rect(M, y, CW, 35, 'F');
+    doc.setDrawColor(29,78,216); doc.setLineWidth(1.2); doc.line(M, y, M, y+35);
     doc.setTextColor.apply(doc, GREY);
     doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('AMOUNT RECEIVED', M+6, 155);
+    doc.text('AMOUNT RECEIVED', M+6, y+8);
     doc.setTextColor.apply(doc, INK);
     doc.setFont('helvetica','bold'); doc.setFontSize(19);
-    doc.text(a.pdfFigure, M+6, 165);
+    doc.text(a.pdfFigure, M+6, y+18);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, [74,85,102]);
-    doc.text(doc.splitTextToSize(a.words, CW-12), M+6, 170.5);
-
-    var yy = 185;
+    doc.text(doc.splitTextToSize(a.words, CW-12), M+6, y+23.5);
+    y += 43;
     doc.setFontSize(10); doc.setTextColor.apply(doc, INK);
-    doc.text('Paid by: ' + (v.method || '—'), M, yy);
+    doc.text('Paid by: ' + (v.method || '—'), M, y);
     if(v.note){
-      yy += 10;
-      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, GREY);
-      doc.text('NOTE', M, yy);
-      doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, INK);
-      doc.text(lines(doc, v.note, CW, 9.5).slice(0,3), M, yy+6);
-      yy += 22;
+      y += 10;
+      label('NOTE');
+      doc.setFont('helvetica','normal');
+      var notes = lines(doc, v.note, CW, 9.5);
+      notes.forEach(function(row, index){
+        // Keep the final line with the signature on the same page.
+        if(y > (index === notes.length - 1 ? 237 : 262)){
+          doc.addPage();
+          y = 22;
+          label((usingExample ? 'EXAMPLE  /  ' : '') + 'RENT RECEIPT  /  NOTE CONTINUED');
+          field('Receipt no.: ' + (v.receiptNo || '—'), 10, 'normal');
+          y += 5;
+        }
+        doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor.apply(doc, INK);
+        doc.text(row, M, y);
+        y += 4.5;
+      });
     }
-
-    var sigY = Math.max(215, yy + 18);
+    var sigY = doc.getNumberOfPages() > 1 ? y + 22 : Math.max(215, y + 17);
     doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
     doc.line(M, sigY, M+70, sigY);
     doc.line(W-M-55, sigY, W-M, sigY);
@@ -637,10 +644,15 @@
     doc.text('Signature of landlord / agent', M, sigY+5);
     doc.text('Date', W-M-55, sigY+5);
 
-    doc.setDrawColor(228,232,238); doc.line(M, 270, W-M, 270);
-    doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
-    doc.text(doc.splitTextToSize('Record of an actual rent payment. Not an employment or income verification document.', CW)[0], M, 276);
-    doc.text('Generated with IncomeProof  ·  incomeproof.co', M, 282);
+    var pages = doc.getNumberOfPages();
+    for(var page=1;page<=pages;page++){
+      doc.setPage(page);
+      doc.setDrawColor(228,232,238); doc.line(M, 270, W-M, 270);
+      doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
+      doc.text(doc.splitTextToSize('Record of an actual rent payment. Not an employment or income verification document.', CW)[0], M, 276);
+      doc.text('Generated with IncomeProof  ·  incomeproof.co', M, 282);
+      if(pages > 1) doc.text('Page ' + page + ' of ' + pages, W-M, 282, {align:'right'});
+    }
 
     return doc;
   }
