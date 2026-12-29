@@ -144,6 +144,11 @@ test('visa guide removes duplicate request prompts and unsupported employer prom
   const html = fs.readFileSync(path.join(root, 'employment-verification-letter-for-visa.html'), 'utf8');
   assert.match(html, /dateModified":"2026-12-17/);
   assert.match(html, /Updated December 17, 2026/);
+  const intro = html.slice(html.indexOf('<h1>'), html.indexOf('<h2>'));
+  assert.ok(intro.includes('href="/document-formatter/?template=visa-request&amp;source=employment-verification-letter-for-visa" data-event="cta_click" data-tool="document-formatter"'));
+  assert.ok(intro.includes('href="#visa-next-heading"'));
+  assert.ok(intro.indexOf('template=visa-request') < intro.indexOf('An employer letter can document'));
+  assert.equal((html.match(/template=visa-request/g) || []).length, 2);
   assert.equal((html.match(/href="#visa-next-heading"/g) || []).length, 1);
   assert.match(html, /Employer practices vary. Ask HR what it is authorized to confirm under company policy/i);
   assert.doesNotMatch(html, /many will state an income range or annual figure/i);
@@ -172,6 +177,7 @@ test('self-employment guide includes a clearly fictional completed sample and cu
 test('404 recovery page preserves the true 404 and offers a relevant payment receipt path', () => {
   const html = fs.readFileSync(path.join(root, '404.html'), 'utf8');
   assert.match(html, /<meta name="robots" content="noindex, follow">/i);
+  assert.doesNotMatch(html, /seven short guides/i);
   assert.match(html, /does not create invoices or tax documents/i);
   assert.match(html, /href="\/payment-receipt\/"[^>]*data-tool="payment-receipt"/i);
   assert.match(html, /href="\/document-formatter\/"[^>]*data-tool="document-formatter"/i);
