@@ -831,3 +831,28 @@ test('freelance and gig editor links emit one CTA with the guide slug and no pri
     assert.doesNotThrow(() => clicks[0]());
   }
 });
+
+test('sponsorship inquiries stay separate from document activity and work without analytics', () => {
+  const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const about = fs.readFileSync(path.join(__dirname, '..', 'about.html'), 'utf8');
+  assert.ok(home.split('<footer>')[1].includes('href="/about#sponsorship" data-event="sponsor_info_click"'));
+  assert.ok(about.includes('id="sponsorship"'));
+  const href = about.match(/id="sponsor-email" href="([^"]+)"/)[1];
+  const mail = new URL(href);
+  assert.equal(mail.protocol, 'mailto:');
+  assert.equal(mail.pathname, 'hello@incomeproof.co');
+  assert.deepEqual([...mail.searchParams], [['subject', 'IncomeProof sponsorship inquiry']]);
+  const calls = [];
+  const listeners = [];
+  const link = { href, addEventListener(type, callback) { if (type === 'click') listeners.push(callback); } };
+  const context = { document: { getElementById: id => id === 'sponsor-email' ? link : null },
+    window: { gtag: (...args) => calls.push(args) } };
+  const script = [...about.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('sponsor_contact_click'));
+  vm.runInNewContext(script[1], context);
+  assert.equal(listeners.length, 1);
+  assert.equal(calls.length, 0);
+  listeners[0]();
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [['event', 'sponsor_contact_click', { source_page: 'about' }]]);
+  context.window.gtag = undefined;
+  assert.doesNotThrow(() => listeners[0]());
+});
