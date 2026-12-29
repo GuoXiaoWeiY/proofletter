@@ -614,30 +614,6 @@
     $('msg').textContent = '';
     return true;
   }
-  function drawTable(doc, title, arr, x, y, w){
-    var ci = currencyInfo();
-    var labelW = w - 30;
-    doc.setFillColor(244,247,251); doc.rect(x, y, w, 7.5, 'F');
-    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(22,32,46);
-    doc.text(title, x+3, y+5);
-    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(122,134,153);
-    doc.text('DESCRIPTION', x+3, y+12.5);
-    doc.text('AMOUNT', x+w-3, y+12.5, {align:'right'});
-    var yy = y + 19;
-    doc.setFontSize(8.5); doc.setTextColor(60,71,88);
-    arr.forEach(function(r){
-      var d = doc.splitTextToSize(r.desc || '—', labelW-5)[0] || '—';
-      doc.text(d, x+3, yy);
-      doc.text(fmt(r.amount || 0, true), x+w-3, yy, {align:'right'});
-      yy += 6.5;
-    });
-    doc.setDrawColor(22,32,46); doc.setLineWidth(0.5); doc.line(x, yy, x+w, yy);
-    yy += 5;
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(22,32,46);
-    doc.text('TOTAL', x+3, yy);
-    doc.text(fmt(sumRows(arr), true), x+w-3, yy, {align:'right'});
-    return yy;
-  }
   function buildPDF(){
     var v = values(), t = totals();
     if(!window.jspdf || !window.jspdf.jsPDF){
@@ -648,35 +624,89 @@
     var W = 210, M = 20, CW = W - 2*M;
     var INK = [22,32,46], GREY = [122,134,153];
 
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','bold'); doc.setFontSize(13);
-    doc.text(doc.splitTextToSize(v.employer || '—', 100)[0] || '—', M, 26);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
-    doc.text(doc.splitTextToSize(v.employerAddr || '', 100)[0] || '', M, 32);
-    doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor.apply(doc, INK);
-    doc.text(usingExample ? 'EXAMPLE PAYSLIP' : 'PAYSLIP', W-M, 26, {align:'right'});
-    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor.apply(doc, GREY);
-    doc.text(readableDate(v.periodFrom) + ' - ' + readableDate(v.periodTo), W-M, 32, {align:'right'});
-    doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, 37, W-M, 37);
-
-    doc.setTextColor.apply(doc, GREY);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8);
-    doc.text('EMPLOYEE', M, 47);
-    doc.setTextColor.apply(doc, INK);
-    doc.setFont('helvetica','bold'); doc.setFontSize(12);
-    doc.text(doc.splitTextToSize(v.employee || '—', CW)[0] || '—', M, 54);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    var extra = [v.employeeId ? ('ID: ' + v.employeeId) : '', v.jobTitle].filter(Boolean).join('   |   ');
-    if(extra) doc.text(extra, M, 60);
-    if(v.employeeAddr) doc.text(doc.splitTextToSize(v.employeeAddr, CW)[0], M, 66);
-    doc.setFontSize(9.5); doc.setTextColor.apply(doc, [74,85,102]);
-    doc.text('Pay date: ' + readableDate(v.payDate), W-M, 60, {align:'right'});
+    function wrapped(text, width, size, style, y){
+      if(!text) return y;
+      doc.setFont('helvetica',style); doc.setFontSize(size);
+      var lines = doc.splitTextToSize(text, width);
+      doc.text(lines, M, y);
+      return y + lines.length * doc.getLineHeight() / doc.internal.scaleFactor;
+    }
+    function header(continued){
+      doc.setTextColor.apply(doc, INK);
+      doc.setFont('helvetica','bold'); doc.setFontSize(18);
+      doc.text(usingExample ? 'EXAMPLE PAYSLIP' : 'PAYSLIP', W-M, 24, {align:'right'});
+      doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+      doc.text(readableDate(v.periodFrom) + ' - ' + readableDate(v.periodTo), W-M, 31, {align:'right'});
+      doc.text('Pay date: ' + readableDate(v.payDate), W-M, 37, {align:'right'});
+      var y = wrapped(v.employer || '—', 100, 13, 'bold', 24);
+      doc.setTextColor.apply(doc, GREY);
+      if(!continued) y = wrapped(v.employerAddr, 100, 9, 'normal', y+1);
+      y = Math.max(42, y+3);
+      doc.setDrawColor(22,32,46); doc.setLineWidth(0.6); doc.line(M, y, W-M, y);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8);
+      doc.text(continued ? 'EMPLOYEE  /  CONTINUED' : 'EMPLOYEE', M, y+8);
+      doc.setTextColor.apply(doc, INK);
+      y = wrapped(v.employee || '—', CW, 12, 'bold', y+15);
+      var extra = [v.employeeId ? ('ID: ' + v.employeeId) : '', v.jobTitle].filter(Boolean).join('   |   ');
+      y = wrapped(extra, CW, 9, 'normal', y+1);
+      if(!continued) y = wrapped(v.employeeAddr, CW, 9, 'normal', y);
+      return y + 7;
+    }
 
     var colW = (CW - 12) / 2;
-    drawTable(doc, 'EARNINGS', earnings, M, 78, colW);
-    drawTable(doc, 'DEDUCTIONS', deductions, M + colW + 12, 78, colW);
-
-    var netY = 166;
+    var columns = [
+      {title:'EARNINGS', rows:earnings, x:M},
+      {title:'DEDUCTIONS', rows:deductions, x:M+colW+12}
+    ];
+    function startTables(continued){
+      var top = header(continued);
+      columns.forEach(function(col){
+        doc.setFillColor(244,247,251); doc.rect(col.x, top, colW, 7.5, 'F');
+        doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, INK);
+        doc.text(col.title, col.x+3, top+5);
+        doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, GREY);
+        doc.text('DESCRIPTION', col.x+3, top+12.5);
+        doc.text('AMOUNT', col.x+colW-3, top+12.5, {align:'right'});
+      });
+      return top+19;
+    }
+    var y = startTables(false);
+    var count = Math.max(earnings.length, deductions.length);
+    for(var index=0; index<count; index++){
+      doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+      var height = 6.5;
+      var cells = columns.map(function(col){
+        var row = col.rows[index];
+        if(!row) return null;
+        var amount = fmt(row.amount || 0, true);
+        var width = colW - 10 - doc.getTextWidth(amount);
+        var lines = doc.splitTextToSize(row.desc || '—', Math.max(20, width));
+        // Move wide amounts below their labels rather than overprinting text.
+        var below = width < 20;
+        height = Math.max(height, (lines.length + (below ? 1 : 0)) * 3.6 + 2);
+        return {lines:lines, amount:amount, below:below};
+      });
+      // Keep the last row, totals, net pay and signature together.
+      if(y + height > (index === count-1 ? 191 : 262)){
+        doc.addPage();
+        y = startTables(true);
+      }
+      doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(60,71,88);
+      cells.forEach(function(cell, i){
+        if(!cell) return;
+        var x = columns[i].x;
+        doc.text(cell.lines, x+3, y);
+        doc.text(cell.amount, x+colW-3, y + (cell.below ? cell.lines.length*3.6 : 0), {align:'right'});
+      });
+      y += height;
+    }
+    columns.forEach(function(col){
+      doc.setDrawColor(22,32,46); doc.setLineWidth(0.5); doc.line(col.x, y, col.x+colW, y);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, INK);
+      doc.text('TOTAL', col.x+3, y+5);
+      doc.text(fmt(sumRows(col.rows), true), col.x+colW-3, y+5, {align:'right'});
+    });
+    var netY = Math.max(153, y + 13);
     doc.setFillColor(22,32,46); doc.rect(M, netY, CW, 37, 'F');
     doc.setTextColor(184,194,210); doc.setFont('helvetica','bold'); doc.setFontSize(8);
     doc.text('NET PAY', M+6, netY+9);
@@ -686,16 +716,22 @@
     doc.text(doc.splitTextToSize(wordsFor(t.net), CW-12), M+6, netY+25);
 
     doc.setDrawColor(138,148,165); doc.setLineWidth(0.4);
-    doc.line(M, 215, M+70, 215);
-    doc.line(W-M-55, 215, W-M, 215);
+    var sigY = netY + 50;
+    doc.line(M, sigY, M+70, sigY);
+    doc.line(W-M-55, sigY, W-M, sigY);
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, GREY);
-    doc.text('Signature of employer / authorized signatory', M, 220);
-    doc.text('Date', W-M-55, 220);
+    doc.text('Signature of employer / authorized signatory', M, sigY+5);
+    doc.text('Date', W-M-55, sigY+5);
 
-    doc.setDrawColor(228,232,238); doc.line(M, 270, W-M, 270);
-    doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
-    doc.text(doc.splitTextToSize('Record of wages actually paid. Not an employment verification or income proof letter.', CW)[0], M, 276);
-    doc.text('Generated with IncomeProof  ·  incomeproof.co', M, 282);
+    var pages = doc.getNumberOfPages();
+    for(var page=1;page<=pages;page++){
+      doc.setPage(page);
+      doc.setDrawColor(228,232,238); doc.line(M, 270, W-M, 270);
+      doc.setFontSize(7.5); doc.setTextColor.apply(doc, [139,149,165]);
+      doc.text(doc.splitTextToSize('Record of wages actually paid. Not an employment verification or income proof letter.', CW)[0], M, 276);
+      doc.text('Generated with IncomeProof  ·  incomeproof.co', M, 282);
+      if(pages > 1) doc.text('Page ' + page + ' of ' + pages, W-M, 282, {align:'right'});
+    }
     return doc;
   }
   function safeName(s){ return (s || 'payslip').replace(/[^A-Za-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50) || 'payslip'; }
