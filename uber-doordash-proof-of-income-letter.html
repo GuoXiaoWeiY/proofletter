@@ -63,5 +63,18 @@ Sincerely,
     <p><strong>Should I report gross earnings or net income?</strong><br>Label both clearly when possible. Many lenders rely on net income from Schedule C, while some landlords compare gross payouts against bank deposits.</p>
   </article></main>
   <footer>IncomeProof provides general information and browser-based document tools. Always attach authentic records. · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+  <script>
+    (function () {
+      const link = document.querySelector('a[data-event="cta_click"][data-tool="document-formatter"]');
+      if (!link) return;
+      const source = 'uber-doordash-proof-of-income-letter';
+      link.addEventListener('click', function () {
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('event', link.dataset.event, {
+          page_path: '/' + source, tool_name: link.dataset.tool, source_page: source
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -60,5 +60,18 @@ Sincerely,
     <p class="related"><a href="/uber-doordash-proof-of-income-letter">Gig worker proof of income (Uber/DoorDash)</a> · <a href="/employment-verification-letter-for-apartment">Standard apartment verification letter</a> · <a href="/simple-profit-and-loss-statement-template">Simple P&amp;L template</a></p>
   </article></main>
   <footer>IncomeProof provides general information and browser-based document tools. Always attach authentic records. · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+  <script>
+    (function () {
+      const link = document.querySelector('a[data-event="cta_click"][data-tool="document-formatter"]');
+      if (!link) return;
+      const source = '1099-freelance-income-verification-letter-for-landlord';
+      link.addEventListener('click', function () {
+        if (typeof window.gtag !== 'function') return;
+        window.gtag('event', link.dataset.event, {
+          page_path: '/' + source, tool_name: link.dataset.tool, source_page: source
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

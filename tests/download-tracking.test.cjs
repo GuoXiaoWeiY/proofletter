@@ -802,3 +802,32 @@ test('edited HR request emits one save initiation only after trusted PDF handoff
     assert.deepEqual(events.filter(e=>e.event==='pdf_save_initiated'),mode==='edited'?[{event:'pdf_save_initiated',tool:'document-formatter'}]:[],mode);
   }
 });
+
+test('freelance and gig editor links emit one CTA with the guide slug and no private URL data', () => {
+  for (const slug of ['1099-freelance-income-verification-letter-for-landlord', 'uber-doordash-proof-of-income-letter']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', slug + '.html'), 'utf8');
+    const selector = 'a[data-event="cta_click"][data-tool="document-formatter"]';
+    const link = html.match(/<a href="\/document-formatter\/\?template=self-employment-statement&amp;source=([^"]+)" data-event="cta_click" data-tool="document-formatter">/);
+    assert.equal(link?.[1], slug);
+    const clicks = [];
+    const anchor = {
+      href: 'https://incomeproof.co/?private=secret', textContent: 'private',
+      dataset: { event: 'cta_click', tool: 'document-formatter' },
+      addEventListener(type, fn) { if (type === 'click') clicks.push(fn); }
+    };
+    const context = {
+      document: { querySelector: key => key === selector ? anchor : null, referrer: 'https://example.org/private' },
+      location: { pathname: '/' + slug, search: '?private=secret' }
+    };
+    context.window = context;
+    for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInNewContext(script, context);
+    assert.equal(clicks.length, 1, slug);
+    clicks[0]();
+    const events = [...context.dataLayer].filter(item => item[0] === 'event');
+    assert.deepEqual(JSON.parse(JSON.stringify(events.map(item => [...item]))), [
+      ['event', 'cta_click', { page_path: '/' + slug, tool_name: 'document-formatter', source_page: slug }]
+    ]);
+    context.gtag = undefined;
+    assert.doesNotThrow(() => clicks[0]());
+  }
+});
