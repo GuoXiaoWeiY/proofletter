@@ -75,6 +75,9 @@
   @media(max-width:940px){.tool-grid{grid-template-columns:1fr}}
   .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
   .panel h2{font-size:19px;margin-bottom:4px}
+  #exampleHelp{margin:0 0 16px;padding:12px;background:#fff8ec;color:#684714;border-radius:8px;font-size:14px}
+  #exampleHelp:not([hidden]) + .hint{display:none}
+  #startBlank{display:block;margin-top:8px;min-height:44px;white-space:normal}
   .panel .hint{color:var(--muted);font-size:13px;margin-bottom:18px}
   .fld{display:block;margin-bottom:13px}
   .fld>span{display:block;font-size:12.5px;font-weight:700;color:#455064;margin-bottom:5px}
@@ -185,6 +188,10 @@
   <div class="tool-grid">
     <section class="panel form-panel">
       <h2>Document details</h2>
+      <div id="exampleHelp" tabindex="-1" hidden>
+        <strong>Example mode.</strong> Edits stay marked as an example. Start with a blank form to use your own details.
+        <button id="startBlank" type="button" class="btn-secondary">Clear example and start blank</button>
+      </div>
       <p class="hint">Start typing — the grey text is an example. Use “Fill example” below if you want sample values.</p>
 
       <div class="fld two">
@@ -392,6 +399,7 @@
   function paint(){
     updatePlaceholderButton();
     $('exampleNotice').hidden = !usingExample;
+    $('exampleHelp').hidden = !usingExample;
     var v = values();
     $('pdfFontHint').hidden = !needsBrowserFonts(v);
     if(window.jspdf) updatePdfButton();
@@ -647,8 +655,25 @@
     try{ window.ipTrack({event:'tool_edit_start',tool:'document-formatter'}); }catch(e){}
   }
   IDS.forEach(function(id){ $(id).addEventListener('input', onDocumentEdit); $(id).addEventListener('change', onDocumentEdit); });
-  $('resetBtn').addEventListener('click', function(){ setSample(); $('msg').textContent = ''; });
-  $('clearBtn').addEventListener('click', function(){ clearAll(); $('msg').textContent = ''; });
+  function hasDraft(){
+    return IDS.some(function(id){
+      var field = $(id);
+      return field.tagName === 'SELECT' ? field.selectedIndex > 0 : !!field.value;
+    });
+  }
+  $('resetBtn').addEventListener('click', function(){
+    if(hasDraft() && !window.confirm('Replace the current entries with an example? Your changes will be lost.')) return;
+    setSample();
+    $('msg').textContent = '';
+    $('exampleHelp').focus();
+  });
+  function startBlank(){
+    clearAll();
+    $('msg').textContent = '';
+    $('title').focus();
+  }
+  $('clearBtn').addEventListener('click', startBlank);
+  $('startBlank').addEventListener('click', startBlank);
   $('dlBtn').addEventListener('click', function(){
     if(!validate()) {
       try{ if(!usingExample && window.ipTrack)window.ipTrack({event:'download_validation_failed',tool:'document-formatter'}); }catch(e){}
